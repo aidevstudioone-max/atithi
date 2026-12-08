@@ -242,6 +242,11 @@ dialog::backdrop{background:rgba(5,25,28,.5);backdrop-filter:blur(3px)}
 .band{background:var(--br);color:#fff;border-radius:26px;padding:clamp(22px,4vw,40px);margin:30px 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;position:relative;overflow:hidden}
 .band h2{font-size:clamp(28px,4vw,40px)}.band p{color:#c9ecea}.band ul{margin:0;padding-left:20px;display:grid;gap:6px}
 @media(max-width:760px){.band{grid-template-columns:minmax(0,1fr)}}
+/* payments */
+.paybox{border:2px solid var(--ac)}.paybox.ok{border-color:var(--ok)}
+.paybrk{margin:4px 0 0}.paybrk td{font-size:15px}
+.upiqr{display:grid;place-items:center;margin:12px 0 0}.upiqr img,.upiqr canvas{width:180px;height:180px}.upiqr:empty{display:none}
+@media(max-width:600px){.upiqr{display:none}}
 /* destinations */
 .dests{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}.dests::-webkit-scrollbar{display:none}
 .dcard{flex:0 0 150px;scroll-snap-align:start;text-align:left;border:2px solid transparent;background:var(--card);border-radius:18px;padding:0 0 10px;overflow:hidden;color:var(--ink);box-shadow:0 1px 0 var(--line);transition:transform .25s var(--ease),border-color .2s}
@@ -308,8 +313,9 @@ dialog::backdrop{background:rgba(5,25,28,.5);backdrop-filter:blur(3px)}
 body:has(.cartbar) .dyfab{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media(max-width:760px){body:has(.cartbar) .dyfab{bottom:calc(var(--nav) + 92px + env(safe-area-inset-bottom))}}
 body.dyopen .dyfab{opacity:0;pointer-events:none}
-.dflame{transform-origin:16px 16px;animation:flick 1.6s ease-in-out infinite alternate}
-@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.94,1.06) rotate(2deg)}100%{transform:scale(1.03,.96) rotate(-1deg)}}
+.dflame{transform-origin:16px 16px;animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(12deg)}}
+.dspark{transform-origin:25.5px 8px;animation:spk 1.8s ease-in-out infinite alternate}@keyframes spk{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.1)}}
 .dypan{position:fixed;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));z-index:70;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:up .35s var(--ease)}
 .dypan[hidden]{display:none}
 @media(max-width:600px){.dypan{right:0;left:0;bottom:0;width:100%;height:88vh;border-radius:22px 22px 0 0;animation:slideup .4s var(--ease)}}
@@ -328,9 +334,9 @@ body.dyopen .dyfab{opacity:0;pointer-events:none}
 #dyF{display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card)}
 #dyF input{flex:1}
 </style>
-<button class="dyfab" id="dyFab" data-act="diya" aria-label="Ask Diya, the Atithi assistant"><span id="dyFabI"></span>Ask Diya</button>
-<section class="dypan" id="diya" hidden role="dialog" aria-label="Diya, the Atithi assistant">
- <div class="dyh"><span style="width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center" id="dyHI"></span><div><b>Diya</b><small id="dyCtx"></small></div><button data-act="dyclose" aria-label="Close">×</button></div>
+<button class="dyfab" id="dyFab" data-act="diya" aria-label="Ask Tara, the Atithi assistant"><span id="dyFabI"></span>Ask Tara</button>
+<section class="dypan" id="diya" hidden role="dialog" aria-label="Tara, the Atithi assistant">
+ <div class="dyh"><span style="width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center" id="dyHI"></span><div><b>Tara</b><small id="dyCtx"></small></div><button data-act="dyclose" aria-label="Close">×</button></div>
  <div id="dyMsgs" aria-live="polite"></div>
  <div id="dySug" class="chips"></div>
  <form id="dyF"><input class="i" id="dyIn" placeholder="Ask anything — Hindi or English" autocomplete="off" aria-label="Your question"><button class="btn ac" aria-label="Send">Send</button></form>
@@ -437,7 +443,7 @@ const BUILTIN=[
 {id:'coconut-lane-anjuna',name:'Coconut Lane Homestay',type:'Homestay',dest:'goa',village:'Anjuna, North Goa',scene:'beach',lat:15.5833,lng:73.7333,menuMode:'goa',
  about:'A Portuguese-style family home in a quiet lane, a scooter ride from the flea market and the beach.',rooms:[{id:'ad',name:'AC double',cap:2,tariff:2600},{id:'fr',name:'Family room',cap:4,tariff:4200}],
  pol:pol({checkout:'11:00 am',meals:'Breakfast 8–10:30 am · Dinner on request by 5 pm',hotwater:'Geyser hot water all day',parking:'Car and scooter parking in the compound',reach:'Taxi to the gate. Scooters can be hired here.'})}
-].map(p=>({status:'live',demo:true,pin:'1234',gpsOk:false,sampleRooms:true,...p}));
+].map(p=>({status:'live',demo:true,pin:'1234',gpsOk:false,sampleRooms:true,adv:{pct:{'cedar-hollow':20,'apple-loft':30,'cloudline-tosh':10,'last-village-camps':10,'pine-pebble':20,'starfall-meadow':30,'mistwood-kodai':25,'pear-tree-kodai':10,'saltwind-palolem':30,'coconut-lane-anjuna':20}[p.id]||0},...p}));
 /* Old IDs that must never show again */
 const RETIRED=['wildwood-waichin','alexanders-lodge','monk-hut','negis-waichin-camps','vedas-homestay'];
 const TYPES=['Homestay','Camp','Cottage','Lodge','Hostel','Cottages & cafe','Guest house','Beach shack','Beach resort','Café'];
@@ -498,9 +504,9 @@ function totals(bid){
   const sum=f=>os.reduce((a,o)=>a+o.lines.filter(f).reduce((x,l)=>x+l.qty*l.price,0),0);
   const food=sum(l=>l.kind!=='service'),serv=sum(l=>l.kind==='service');
   const stay=(b.stay||[]).reduce((a,s)=>a+s.qty*s.rate*s.nights,0);
-  const extra=(b.extras||[]).reduce((a,e)=>a+num(e.amt),0),disc=num(b.discount),paid=(b.pays||[]).reduce((a,p)=>a+num(p.amt),0);
+  const extra=(b.extras||[]).reduce((a,e)=>a+num(e.amt),0),disc=num(b.discount),paid=(b.pays||[]).filter(p=>!p.status||p.status==='verified').reduce((a,p)=>a+num(p.amt),0),pending=(b.pays||[]).filter(p=>p.status==='pending').reduce((a,p)=>a+num(p.amt),0);
   const total=stay+food+serv+extra-disc;
-  return {stay,food,serv,extra,disc,paid,total,bal:total-paid,open:os.filter(o=>o.status!=='delivered').length,count:os.length};
+  return {stay,food,serv,extra,disc,paid,pending,total,bal:total-paid,open:os.filter(o=>o.status!=='delivered').length,count:os.length};
 }
 const unlocked=pid=>!!LS.get('gh-own',{})[pid];
 const unlock=pid=>{const m=LS.get('gh-own',{});m[pid]=1;LS.set('gh-own',m)};
@@ -593,7 +599,7 @@ function shell(r){
 function render(){
   const r=route();
   if(isOwnerRoute(r)){const mp=myProps();if(!mp.find(p=>p.id===S.pid))S.pid=mp[0]?.id||''}
-  shell(r);setTimeout(fixLogos,0);
+  shell(r);setTimeout(()=>{fixLogos();loadUpiQR()},0);
   const app=$('#app');
   if(r!==lastRoute){lastRoute=r;app.classList.add('enter');clearTimeout(app._t);app._t=setTimeout(()=>app.classList.remove('enter'),1200)}
   if(isOwnerRoute(r)){
@@ -674,6 +680,34 @@ function renderExplore(){
   const dq=$('#dq');dq.oninput=()=>{S.dq=dq.value;const ps=dq.selectionStart;renderExplore();const n=$('#dq');n.focus();n.setSelectionRange(ps,ps)};
 }
 
+/* ---------- PAYMENTS: advance % set by the owner, paid by UPI, verified by the owner ---------- */
+const ADV_OPTS=[0,5,10,15,20,25,30,50,100];
+const advPct=p=>Math.max(0,Math.min(100,num(p?.adv?.pct,0)));
+const upiOk=v=>/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(String(v||''));
+const upiLink=(p,amt,note)=>`upi://pay?pa=${encodeURIComponent(p.pay.upi)}&pn=${encodeURIComponent(p.pay.payee||p.name)}&am=${Math.round(amt)}.00&cu=INR&tn=${encodeURIComponent(note)}`;
+const PSTAT={pending:'Waiting for host to verify',verified:'Verified by host',rejected:'Not received — rejected by host'};
+function payRows(b,staff){
+  const ps=(b.pays||[]);if(!ps.length)return '';
+  return `<table>${ps.map((x,i)=>`<tr style="${x.status==='rejected'?'text-decoration:line-through;opacity:.55':''}"><td>${tfmt(x.at)} · ${esc(x.kind==='advance'?'Advance':x.kind==='balance'?'Balance':'Payment')} · ${esc(x.mode||'')}${x.ref?' · ref '+esc(x.ref):''}${x.by==='guest'?' · paid by guest':''}${x.status?`<div><span class="pill s-${x.status==='verified'?'closed':x.status==='pending'?'new':'declined'}">${esc(PSTAT[x.status])}</span></div>`:''}${staff&&x.status==='pending'?`<div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="payok" data-id="${esc(b.id)}" data-i="${i}">Mark received</button><button class="btn sm ghost dang" data-act="payno" data-id="${esc(b.id)}" data-i="${i}">Not received</button></div>`:''}</td><td class="r num">${rs(x.amt)}</td></tr>`).join('')}</table>`;
+}
+function payBox(b,p,amt,kind){
+  amt=Math.round(amt);if(!(amt>0))return '';
+  const pend=(b.pays||[]).filter(x=>x.kind===kind&&x.status==='pending');
+  const done=(b.pays||[]).filter(x=>x.kind===kind&&x.status==='verified').reduce((a,x)=>a+num(x.amt),0);
+  if(kind==='advance'&&done>=amt)return `<div class="card paybox ok"><b>Advance ${rs(done)} received ✓</b><p class="muted" style="margin:4px 0 0">${esc(p.name)} verified your payment. It's shown on your bill.</p></div>`;
+  if(pend.length)return `<div class="card paybox"><b>${rs(pend.reduce((a,x)=>a+num(x.amt),0))} sent — waiting for ${esc(p.name)} to verify</b><p class="muted" style="margin:4px 0 0">Reference ${esc(pend.map(x=>x.ref).join(', '))}. You'll see it marked received here and on your bill.</p></div>`;
+  const title=kind==='advance'?`Pay the advance: ${rs(amt)}`:`Pay your balance: ${rs(amt)}`;
+  const why=kind==='advance'?`${advPct(p)}% of the stay, set by ${esc(p.name)} to hold your rooms. The rest is paid at the property.`:'Pay by UPI and the host verifies it — or pay at the desk.';
+  if(p.demo)return `<div class="card paybox"><b>${title}</b><p class="muted" style="margin:4px 0 10px">${why}</p><p style="margin:0 0 10px"><b>Sample listing:</b> no real money moves. Tap below to see how a payment appears for you and the host.</p><button class="btn ac" data-act="paysim" data-id="${esc(b.id)}" data-k="${kind}" data-amt="${amt}">Simulate ${rs(amt)} UPI payment</button></div>`;
+  if(!p.pay||!upiOk(p.pay.upi))return `<div class="card paybox"><b>${title}</b><p class="muted" style="margin:4px 0 0">${why} ${esc(p.name)} hasn't set up UPI on ${BRAND} yet — pay at the property${p.phone?' or call '+esc(p.phone):''}.</p></div>`;
+  const link=upiLink(p,amt,BRAND+' '+b.id+' '+kind);
+  return `<div class="card paybox"><b>${title}</b><p class="muted" style="margin:4px 0 10px">${why}</p>
+   <dl class="kv"><dt>Pay to</dt><dd>${esc(p.pay.payee||p.name)}</dd><dt>UPI ID</dt><dd><span class="num">${esc(p.pay.upi)}</span> <button class="btn sm ghost" data-act="copytxt" data-t="${esc(p.pay.upi)}">Copy</button></dd><dt>Amount</dt><dd><b class="num">${rs(amt)}</b></dd><dt>Note</dt><dd>${esc(BRAND+' '+b.id)}</dd></dl>
+   <div class="row" style="margin-top:12px"><a class="btn ac" href="${esc(link)}">Pay ${rs(amt)} with a UPI app</a></div>
+   <div id="upiqr" class="upiqr" data-u="${esc(link)}"></div><p class="note">On a laptop? Scan this with any UPI app (GPay, PhonePe, Paytm, BHIM).</p>
+   <label class="f" for="utr">After paying, enter the UPI reference / UTR number</label><div class="row" style="flex-wrap:nowrap"><input class="i num" id="utr" inputmode="numeric" maxlength="22" placeholder="12-digit UTR"><button class="btn pri" data-act="paydone" data-id="${esc(b.id)}" data-k="${kind}" data-amt="${amt}">I've paid</button></div>
+   <p class="note">${BRAND} never holds your money — it goes straight to the host. The host marks it received and it appears on both bills.</p></div>`;
+}
 /* ---------- PROPERTY PAGE ---------- */
 function gallery(p){
   const ms=(p.media||[]).filter(m=>!S.gf||m.tag===S.gf);const all=p.media||[];
@@ -692,7 +726,7 @@ function reviewsHtml(p){
    ${rv.slice(0,6).map(r=>`<div class="rev"><div class="row"><b>${esc(r.name||'Guest')}</b><span class="stars">${starsTxt(r.stars)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${tfmt(r.at)}</span></div>${r.text?`<div style="margin-top:4px">${esc(r.text)}</div>`:''}<div class="muted" style="font-size:12.5px">Verified stay</div></div>`).join('')}</div>`;
 }
 const POLF=[["checkin", "Check-in time"], ["checkout", "Check-out time"], ["cancel", "Cancellation policy"], ["pay", "How guests pay"], ["meals", "Meal timings"], ["wifi", "Wi-Fi & mobile network"], ["power", "Power backup"], ["hotwater", "Hot water"], ["pets", "Pets"], ["parking", "Parking"], ["reach", "Getting there"]];
-function polHtml(p,i){const po=p.pol||{};const rows=POLF.filter(([k])=>po[k]);return `<div class="card rv" style="--i:${i}"><div class="row"><h3 style="font-size:22px">House info</h3><span class="sp"></span><button class="btn sm" data-act="diya" data-k="${esc(p.id)}">${diyaIco(20)} Ask Diya</button></div>${rows.length?`<dl class="kv" style="margin-top:10px">${rows.map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(po[k])}</dd>`).join('')}</dl>`:'<p class="muted">The host hasn\'t added house info yet — ask Diya or call them.</p>'}</div>`}
+function polHtml(p,i){const po=p.pol||{};const rows=POLF.filter(([k])=>po[k]);return `<div class="card rv" style="--i:${i}"><div class="row"><h3 style="font-size:22px">House info</h3><span class="sp"></span><button class="btn sm" data-act="diya" data-k="${esc(p.id)}">${diyaIco(20)} Ask Tara</button></div>${rows.length?`<dl class="kv" style="margin-top:10px">${rows.map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(po[k])}</dd>`).join('')}</dl>`:'<p class="muted">The host hasn\'t added house info yet — ask Tara or call them.</p>'}</div>`}
 function renderPropPage(pid){
   const p=PR(pid);if(!p){$('#app').innerHTML=`<div class="empty card"><h3>Property not found</h3><p><a href="#explore">All stays</a></p></div>`;return}
   const bk=S.bk[pid]||(S.bk[pid]={in:todayISO(),out:addDays(todayISO(),2),guests:2,q:{}});
@@ -718,11 +752,13 @@ function renderPropPage(pid){
     <label class="f" for="bG">Guests</label><input class="i" type="number" id="bG" min="1" max="60" value="${esc(bk.guests)}">
     <label class="f">Rooms</label>${rooms.map(r=>`<div class="item">${rPhoto(r)}<div class="sp"><div class="nm">${esc(r.name)}</div><div class="muted num" style="font-size:14px">${rs(r.tariff)} / night · sleeps ${esc(r.cap)}</div></div>${num(bk.q[r.id])?`<div class="step"><button type="button" data-act="rq-" data-id="${esc(r.id)}" aria-label="One fewer ${esc(r.name)}">−</button><span>${num(bk.q[r.id])}</span><button type="button" data-act="rq+" data-id="${esc(r.id)}" aria-label="One more ${esc(r.name)}">+</button></div>`:`<button type="button" class="add" data-act="rq+" data-id="${esc(r.id)}">Add</button>`}</div>`).join('')}
     ${p.sampleRooms?`<p class="note">Room types and tariffs are samples until the owner sets them.</p>`:''}
-    <div class="row" style="padding:14px 0"><span>${cnt} room${cnt===1?'':'s'} × ${n} night${n>1?'s':''}</span><span class="sp"></span><b class="num" style="font-size:22px">${rs(est)}</b></div>
+    <div class="row" style="padding:14px 0 6px"><span>${cnt} room${cnt===1?'':'s'} × ${n} night${n>1?'s':''}</span><span class="sp"></span><b class="num" style="font-size:22px">${rs(est)}</b></div>
+    ${est?`<table class="paybrk"><tr><td>Advance to confirm (${advPct(p)}%)<div class="muted" style="font-size:12.5px">${advPct(p)?'Paid by UPI straight to the host after you request':'Nothing to pay now'}</div></td><td class="r num">${rs(Math.round(est*advPct(p)/100))}</td></tr><tr><td>Pay at the property</td><td class="r num">${rs(est-Math.round(est*advPct(p)/100))}</td></tr><tr><td>${BRAND} booking fee</td><td class="r num">₹0</td></tr></table>
+    <p class="note">Cancellation: ${esc(po(p,'cancel','ask the host'))}</p>`:''}
     <div class="grid2"><div><label class="f" for="bName">Group / guest name</label><input class="i" id="bName" required value="${esc(bk.name||'')}"></div><div><label class="f" for="bPh">Phone</label><input class="i" id="bPh" inputmode="tel" required value="${esc(bk.phone||'')}"></div></div>
     <label class="f" for="bNote">Anything the host should know (optional)</label><textarea class="i" id="bNote" placeholder="Arrival time, food preferences…"></textarea>
     <button class="btn ac" style="width:100%;margin-top:14px" ${cnt?'':'disabled'}>Request booking</button>
-    <p class="note">The host confirms and assigns your rooms. Pay at the property.${p.demo?' <b style="color:var(--ack)">Sample listing — requests here are for trying the app, not real reservations.</b>':''}</p></form>
+    <p class="note">The host confirms and assigns your rooms. Food, services and the rest of the stay are paid at the property, on one itemised bill.${p.demo?' <b style="color:var(--ack)">Sample listing — requests here are for trying the app, not real reservations.</b>':''}</p></form>
   </div>`;
   bindGallery();
   const sync=()=>{bk.in=$('#bIn').value;bk.out=$('#bOut').value;bk.guests=$('#bG').value;bk.name=$('#bName').value;bk.phone=$('#bPh').value};
@@ -731,10 +767,10 @@ function renderPropPage(pid){
   $('#bkF').onsubmit=async e=>{e.preventDefault();sync();
     if(bk.out<=bk.in)return toast('Checkout must be after check-in');
     const id=uid('B'),nn=nights(bk.in,bk.out);
-    const req=rooms.filter(r=>num(bk.q[r.id])>0).map(r=>({rid:r.id,name:r.name,qty:num(bk.q[r.id]),rate:num(r.tariff),nights:nn}));
-    const ok=await put('bookings',id,{id,pid,name:bk.name.trim(),phone:bk.phone.trim(),note:$('#bNote').value.trim().slice(0,300),checkIn:bk.in,checkOut:bk.out,guests:num(bk.guests,1),req,stay:[],rooms:[],status:'requested',source:'online',created:Date.now(),extras:[],pays:[],discount:0,log:[logE('guest','Booking requested online: '+req.map(r=>r.qty+' × '+r.name).join(', '))]});
+    const req=rooms.filter(r=>num(bk.q[r.id])>0).map(r=>({rid:r.id,name:r.name,qty:num(bk.q[r.id]),rate:num(r.tariff),nights:nn}));const est=req.reduce((a,r)=>a+r.qty*r.rate*r.nights,0);
+    const ok=await put('bookings',id,{id,pid,name:bk.name.trim(),phone:bk.phone.trim(),note:$('#bNote').value.trim().slice(0,300),checkIn:bk.in,checkOut:bk.out,guests:num(bk.guests,1),req,quote:est,adv:{pct:advPct(p),amt:Math.round(est*advPct(p)/100)},stay:[],rooms:[],status:'requested',source:'online',created:Date.now(),extras:[],pays:[],discount:0,log:[logE('guest','Booking requested online: '+req.map(r=>r.qty+' × '+r.name).join(', '))]});
     if(ok){S.bk[pid]=null;addTrip(id);if(!S.me){S.me={name:bk.name.trim(),phone:bk.phone.trim(),at:Date.now()};LS.set('gh-me',S.me)}
-      $('#dlgBody').innerHTML=`<div style="text-align:center"><div style="font-size:52px;animation:pop .5s var(--ease)">✓</div><h2 style="font-size:28px">Booking requested</h2><p>Booking ID <b>${esc(id)}</b>. ${esc(p.name)} will confirm and assign your rooms — it's saved under <b>My trips</b>.</p></div><div class="row" style="margin-top:12px"><button class="btn" data-act="close">Close</button><span class="sp"></span><a class="btn pri" href="#guest-${esc(id)}" data-act="close">Open my booking</a></div>`;$('#dlg').showModal()}
+      $('#dlgBody').innerHTML=`<div style="text-align:center"><div style="font-size:52px;animation:pop .5s var(--ease)">✓</div><h2 style="font-size:28px">Booking requested</h2><p>Booking ID <b>${esc(id)}</b>. ${esc(p.name)} will confirm and assign your rooms — it's saved under <b>My trips</b>.</p></div>${advPct(p)?`<p style="text-align:center"><b>Next:</b> pay the ${advPct(p)}% advance (${rs(Math.round(est*advPct(p)/100))}) from your booking page to hold the rooms.</p>`:''}<div class="row" style="margin-top:12px"><button class="btn" data-act="close">Close</button><span class="sp"></span><a class="btn pri" href="#guest-${esc(id)}" data-act="close">${advPct(p)?'Pay advance & view booking':'Open my booking'}</a></div>`;$('#dlg').showModal()}
   };
 }
 function bindGallery(){const g=$('#gal');if(!g)return;g.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();g.scrollBy({left:(e.key==='ArrowRight'?1:-1)*g.clientWidth,behavior:'smooth'})}}}
@@ -819,9 +855,9 @@ function statementHtml(b,staff){
   <div class="grid2" style="margin-top:16px;align-items:start">
    <div>${perRoom.length?`<h3 style="font-size:19px;margin-bottom:6px">Orders by room</h3><table>${perRoom.map(([r,v])=>`<tr><td>${esc(rl(r))}</td><td class="r num">${rs(v)}</td></tr>`).join('')}</table>`:''}
    ${(b.extras||[]).length?`<h3 style="font-size:19px;margin:14px 0 6px">Other charges</h3><table>${b.extras.map((e,i)=>`<tr><td>${esc(e.label)}${e.at?`<div class="muted" style="font-size:12.5px">${tfmt(e.at)}</div>`:''}</td><td class="r num">${rs(e.amt)}${closed||!staff?'':` <button class="btn sm dang ghost" data-act="rmx" data-i="${i}" aria-label="Remove">×</button>`}</td></tr>`).join('')}</table>`:''}
-   ${(b.pays||[]).length?`<h3 style="font-size:19px;margin:14px 0 6px">Payments</h3><table>${b.pays.map(x=>`<tr><td>${tfmt(x.at)} · ${esc(x.mode)}${x.ref?' · '+esc(x.ref):''}</td><td class="r num">${rs(x.amt)}</td></tr>`).join('')}</table>`:''}</div>
+   ${(b.pays||[]).length?`<h3 style="font-size:19px;margin:14px 0 6px">Payments</h3>${payRows(b,staff)}`:''}</div>
    <table><tr><td>Room charges</td><td class="r num">${rs(t.stay)}</td></tr><tr><td>Food & drinks</td><td class="r num">${rs(t.food)}</td></tr><tr><td>Services</td><td class="r num">${rs(t.serv)}</td></tr>${t.extra?`<tr><td>Other charges</td><td class="r num">${rs(t.extra)}</td></tr>`:''}${t.disc?`<tr><td>Discount</td><td class="r num">−${rs(t.disc)}</td></tr>`:''}
-   <tr class="grand"><td>Total</td><td class="r num">${rs(t.total)}</td></tr><tr><td>Paid</td><td class="r num">${rs(t.paid)}</td></tr><tr class="tot"><td>Balance due</td><td class="r num" style="color:${t.bal>0?'var(--new)':'var(--ok)'}">${rs(t.bal)}</td></tr></table></div>
+   <tr class="grand"><td>Total</td><td class="r num">${rs(t.total)}</td></tr><tr><td>Paid (verified)</td><td class="r num">${rs(t.paid)}</td></tr>${t.pending?`<tr><td>Sent, awaiting host check</td><td class="r num" style="color:var(--new)">${rs(t.pending)}</td></tr>`:''}<tr class="tot"><td>Balance due</td><td class="r num" style="color:${t.bal>0?'var(--new)':'var(--ok)'}">${rs(t.bal)}</td></tr></table></div>
   ${closed&&b.final?`<p class="note">Finalised ${tfmt(b.final.at)} at ${rs(b.final.total)}. This snapshot does not change if prices change later.</p>`:''}`;
 }
 function daySummary(b,day){
@@ -855,6 +891,8 @@ function renderGuest(bid){
   const head=`<div class="hero rv"><div><div class="muted">${esc(p.name)} · ${isTab(b)?esc(SRC[b.source]):`${dfmt(b.checkIn)} → ${dfmt(b.checkOut)}`} · ${esc(b.id)}</div><h2>${esc(b.name)}</h2></div><span class="sp"></span><div class="row">${b.status==='confirmed'?`<a class="btn sm" href="#scan-${esc(p.id)}">Not your group?</a>`:''}<a class="btn sm" href="${esc(dirUrl(p))}" target="_blank" rel="noopener">Directions</a></div></div>`;
   if(b.status==='requested'||b.status==='declined'){
     $('#app').innerHTML=head+`<div class="card rv" style="--i:1"><span class="pill s-${esc(b.status)}">${esc(LBL[b.status])}</span><p>${b.status==='requested'?`${esc(p.name)} has your request for ${esc((b.req||[]).map(r=>r.qty+' × '+r.name).join(', '))}. This page updates when they confirm.`:`${esc(p.name)} could not take this booking. Please contact them or try another stay.`}</p>${p.phone?`<p>Host phone: <b>${esc(p.phone)}</b></p>`:''}<a class="btn" href="#p-${esc(p.id)}">Property page</a></div>
+    ${b.status==='requested'&&b.adv?.amt?`<div class="rv" style="--i:1;margin-top:14px">${payBox(b,p,b.adv.amt,'advance')}</div>`:''}
+    ${b.quote?`<div class="card rv" style="--i:1;margin-top:14px"><h3 style="font-size:20px">Price breakdown</h3><table class="paybrk"><tr><td>Stay (${esc((b.req||[]).map(r=>r.qty+' × '+r.name+' × '+r.nights+' night'+(r.nights>1?'s':'')).join(', '))})</td><td class="r num">${rs(b.quote)}</td></tr><tr><td>Advance (${num(b.adv?.pct)}%)</td><td class="r num">${rs(b.adv?.amt||0)}</td></tr><tr><td>Pay at the property</td><td class="r num">${rs(b.quote-(b.adv?.amt||0))}</td></tr><tr><td>${BRAND} fee</td><td class="r num">₹0</td></tr></table>${payRows(b,false)}</div>`:''}
     ${b.status==='requested'&&menuOf(p).length?`<div class="card rv" style="--i:2;margin-top:14px"><h3 style="font-size:22px">Menu at ${esc(p.name)}</h3><p class="note">You can order from your room once the booking is confirmed.</p>${menuPreview(p)}</div>`:''}`;return;
   }
   if(!(b.rooms||[]).includes(S.room))S.room=(b.rooms||[])[0]||'';
@@ -869,7 +907,7 @@ function renderGuest(bid){
     body=menu.length?`<input class="i" id="srch" type="search" placeholder="Search the menu" value="${esc(S.q)}" aria-label="Search the menu" style="margin-bottom:10px"><div class="chips"><button class="chip" data-act="cat" data-k="" aria-pressed="${!S.cat}">All</button>${cats.map(c=>`<button class="chip" data-act="cat" data-k="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('')}</div>
     ${cats.filter(c=>shown.some(m=>m.cat===c)).map(c=>`<h3 class="cat">${esc(c)}</h3>${shown.filter(m=>m.cat===c).map(row).join('')}`).join('')||'<p class="muted">No dishes match.</p>'}`:`<div class="empty card"><h3>Menu coming soon</h3><p>${esc(p.name)} hasn't added its menu yet. Services are open.</p></div>`;
   }else if(S.gTab==='serv')body=`<h3 class="cat" style="margin-top:0">Ask for something</h3>${servOf(p).map(row).join('')}<p class="note">Requests go to the staff with your room number, just like food orders.</p>`;
-  else if(S.gTab==='bill')body=`${closed?reviewBox(b,p):''}${b.phone&&waNum(b.phone)?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sp"><b>WhatsApp summary</b><br><span class="muted" style="font-size:14px">${b.wa?`${esc(p.name)} sends today's orders to ${esc(b.phone)} at the end of the day.`:'Get today\'s orders on WhatsApp.'}</span></span><a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,daySummary(b).text))}" target="_blank" rel="noopener">Send to my WhatsApp now</a></div>`:''}<div class="slip">${statementHtml(b,false)}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Activity</h3><p class="note" style="margin:2px 0 6px">Everything you and ${esc(p.name)} did on this booking — they see the same list.</p>${timelineHtml(b)}</div>`;
+  else if(S.gTab==='bill')body=`${closed?reviewBox(b,p):''}${t.bal-t.pending>0&&b.status==='confirmed'?`<div style="margin-bottom:14px">${payBox(b,p,t.bal-t.pending,'balance')}</div>`:''}${b.phone&&waNum(b.phone)?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sp"><b>WhatsApp summary</b><br><span class="muted" style="font-size:14px">${b.wa?`${esc(p.name)} sends today's orders to ${esc(b.phone)} at the end of the day.`:'Get today\'s orders on WhatsApp.'}</span></span><a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,daySummary(b).text))}" target="_blank" rel="noopener">Send to my WhatsApp now</a></div>`:''}<div class="slip">${statementHtml(b,false)}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Activity</h3><p class="note" style="margin:2px 0 6px">Everything you and ${esc(p.name)} did on this booking — they see the same list.</p>${timelineHtml(b)}</div>`;
   else body=os.length?os.map(o=>orderCard(o,false)).join(''):`<div class="empty card"><h3>No orders yet</h3><p>Everything you order shows up here with its status and price.</p></div>`;
   $('#app').innerHTML=head+`<div class="tab rv" style="--i:1"><div><span>Your bill so far</span><b class="num" id="gTot">${rs(t.total)}</b></div>${t.stay?`<div><span>Rooms</span><b class="num">${rs(t.stay)}</b></div>`:''}<div><span>Food & services</span><b class="num">${rs(t.food+t.serv)}</b></div>${t.paid?`<div><span>Paid</span><b class="num">${rs(t.paid)}</b></div>`:''}<span class="sp"></span><div style="font-size:14px;color:#c9ecea">${(b.rooms||[]).map(r=>`${esc(rl(r))}: ${rs(os.filter(o=>o.room===r&&o.status!=='cancelled').reduce((a,o)=>a+oTotal(o),0))}`).join(' · ')}</div></div>
   ${closed?`<div class="card rv" style="--i:2;margin-bottom:14px"><b>This stay is checked out.</b> Your full bill and history are under Bill.</div>`:`<div class="row rv" style="--i:2;margin-bottom:12px"><span style="font-weight:700">Ordering for</span>${(b.rooms||[]).map(r=>`<button class="chip" data-act="room" data-k="${esc(r)}" aria-pressed="${S.room===r}">${esc(rl(r))}</button>`).join('')}</div>`}
@@ -949,7 +987,7 @@ function renderQueue(){
   const F={active:o=>!['delivered','cancelled'].includes(o.status),new:o=>o.status==='new',today:isToday,cancelled:o=>o.status==='cancelled',all:()=>true};
   const list=all.filter(F[S.filter]);const bs=Object.values(S.bookings).filter(b=>b.pid===p.id);const rv=revsOf(p.id);
   $('#app').innerHTML=`<div class="hero rv"><div><div class="muted">Property desk</div><h2>${esc(p.name)}</h2></div></div>
-  <div class="stat rv" style="--i:1"><div><b>${all.filter(o=>o.status==='new').length}</b><span>New orders</span></div><div><b>${bs.filter(b=>b.status==='requested').length}</b><span>Booking requests</span></div><div><b>${activeFor(p.id).length}</b><span>Groups staying today</span></div><div><b class="num">${rs(all.filter(o=>isToday(o)&&o.status!=='cancelled').reduce((a,o)=>a+oTotal(o),0))}</b><span>Ordered today</span></div>${rv.length?`<div><b>${avg(rv).toFixed(1)} <span class="stars" style="font-size:20px">★</span></b><span>${rv.length} guest review${rv.length>1?'s':''}</span></div>`:''}</div>
+  <div class="stat rv" style="--i:1"><div><b>${all.filter(o=>o.status==='new').length}</b><span>New orders</span></div><div><b>${bs.filter(b=>b.status==='requested').length}</b><span>Booking requests</span></div><div><b>${activeFor(p.id).length}</b><span>Groups staying today</span></div>${(()=>{const n=Object.values(S.bookings).filter(b=>b.pid===p.id).reduce((a,b)=>a+(b.pays||[]).filter(x=>x.status==='pending').length,0);return n?`<div style="border-color:var(--new)"><b>${n}</b><span>Payments to verify</span></div>`:''})()}<div><b class="num">${rs(all.filter(o=>isToday(o)&&o.status!=='cancelled').reduce((a,o)=>a+oTotal(o),0))}</b><span>Ordered today</span></div>${rv.length?`<div><b>${avg(rv).toFixed(1)} <span class="stars" style="font-size:20px">★</span></b><span>${rv.length} guest review${rv.length>1?'s':''}</span></div>`:''}</div>
   <a class="btn sm rv" style="--i:2;margin-bottom:12px;background:#25d366;border-color:#25d366;color:#06301a" href="#eod">Send end-of-day WhatsApp summaries</a>
   <div class="chips rv" style="--i:2">${[['active','Open'],['new','New'],['today','Today'],['cancelled','Cancelled'],['all','All']].map(([k,t])=>`<button class="chip" data-act="filter" data-k="${k}" aria-pressed="${S.filter===k}">${t}</button>`).join('')}</div>
   ${list.length?`<div class="grid2">${list.map((o,i)=>`<div class="rv" style="--i:${i+3}">${orderCard(o,true)}</div>`).join('')}</div>`:`<div class="empty card rv" style="--i:3"><h3>${all.length?'Nothing here':'No orders yet'}</h3><p>Orders from guests appear here the moment they're placed.</p></div>`}`;
@@ -960,7 +998,8 @@ function bookingCard(b,i){
   const t=totals(b.id);const req=(b.req||[]).map(r=>`${r.qty} × ${r.name}`).join(', ');
   return `<div class="order rv ${b.status==='requested'?'isnew':''}" style="--i:${i}"><div class="row"><h3 style="font-size:21px">${esc(b.name)}</h3><span class="sp"></span><span class="pill s-${esc(b.status)}">${esc(LBL[b.status])}</span></div>
    <div class="muted" style="font-size:14px">${esc(b.id)} · ${isTab(b)?`opened ${tfmt(b.created)}${b.guest&&b.guest!==b.name?' by '+esc(b.guest):''}`:`${dfmt(b.checkIn)} → ${dfmt(b.checkOut)} · ${esc(b.guests||'?')} guests`}${b.phone?' · '+esc(b.phone):''} · ${esc(SRC[b.source]||'')}${b.wa?' · WhatsApp summary on':''}</div>
-   ${b.status==='requested'?`<p style="margin:8px 0">Asked for: ${esc(req)}</p>${b.note?`<p style="margin:0 0 8px;font-size:15px">Note: ${esc(b.note)}</p>`:''}<div class="row"><button class="btn pri sm" data-act="confirm" data-id="${esc(b.id)}">Confirm & assign rooms</button><button class="btn dang sm ghost" data-act="decline" data-id="${esc(b.id)}">Decline</button></div>`:
+   ${b.adv?.amt?`<div style="margin:6px 0">${(()=>{const v=(b.pays||[]).filter(x=>x.kind==='advance');const ok=v.filter(x=>x.status==='verified').reduce((a,x)=>a+num(x.amt),0),pe=v.filter(x=>x.status==='pending').reduce((a,x)=>a+num(x.amt),0);return ok>=b.adv.amt?`<span class="pill s-closed">Advance ${rs(ok)} received</span>`:pe?`<span class="pill s-new">Advance ${rs(pe)} sent — verify on the bill</span>`:`<span class="pill s-confirmed">Advance ${rs(b.adv.amt)} (${num(b.adv.pct)}%) not paid yet</span>`})()}</div>`:''}
+   ${b.status==='requested'?`<p style="margin:8px 0">Asked for: ${esc(req)}</p>${b.note?`<p style="margin:0 0 8px;font-size:15px">Note: ${esc(b.note)}</p>`:''}<div class="row"><button class="btn pri sm" data-act="confirm" data-id="${esc(b.id)}">Confirm & assign rooms</button>${(b.pays||[]).some(x=>x.status==='pending')?`<a class="btn sm" href="#bill-${esc(b.id)}">Verify payment</a>`:''}<button class="btn dang sm ghost" data-act="decline" data-id="${esc(b.id)}">Decline</button></div>`:
    b.status==='declined'?'':`<div class="row" style="margin:8px 0"><span>${esc((b.rooms||[]).map(rl).join(', '))} · ${t.count} order${t.count===1?'':'s'}</span><span class="sp"></span><b class="num">${rs(t.total)}</b></div>
    <div class="row"><a class="btn sm pri" href="#bill-${esc(b.id)}">Bill</a><button class="btn sm" data-act="copylink" data-id="${esc(b.id)}">Copy guest link</button></div>`}</div>`;
 }
@@ -1027,7 +1066,7 @@ function renderBill(bid){
    <form class="card" id="xF"><h3 style="font-size:22px">Add charge or discount</h3><label class="f" for="xL">Description</label><input class="i" id="xL" placeholder="e.g. Taxi to Jari, broken mug"><label class="f" for="xA">Amount (₹)</label><input class="i" id="xA" type="number" min="1"><div class="row" style="margin-top:12px"><button class="btn pri">Add charge</button><button class="btn" type="button" data-act="disc">Set as discount</button></div><p class="note">Guests see every charge with its time.${isTab(b)?' Booked by phone? Add the room tariff here.':''}</p></form></div>`}
   <div class="card rv" style="--i:3;margin-top:16px"><h3 style="font-size:22px">Activity — the guest sees this same list</h3>${timelineHtml(b)}</div>`;
   const save=(patch,txt)=>{const cur=S.bookings[bid];return put('bookings',bid,{...cur,...patch,log:[...(cur.log||[]),logE('property',txt)]})};
-  const pf=$('#payF');if(pf)pf.onsubmit=async e=>{e.preventDefault();const amt=num($('#pAmt').value);if(!(amt>0))return;if(await save({pays:[...(b.pays||[]),{amt,mode:$('#pMode').value,ref:$('#pRef').value.trim(),at:Date.now()}]},'Payment recorded: '+rs(amt)+' by '+$('#pMode').value))toast('Payment recorded')};
+  const pf=$('#payF');if(pf)pf.onsubmit=async e=>{e.preventDefault();const amt=num($('#pAmt').value);if(!(amt>0))return;if(await save({pays:[...(b.pays||[]),{id:uid('P'),amt,mode:$('#pMode').value,ref:$('#pRef').value.trim(),at:Date.now(),by:'property',status:'verified',kind:'other'}]},'Payment recorded: '+rs(amt)+' by '+$('#pMode').value))toast('Payment recorded')};
   const xf=$('#xF');if(xf)xf.onsubmit=async e=>{e.preventDefault();const amt=num($('#xA').value),label=$('#xL').value.trim();if(!(amt>0)||!label)return toast('Add a description and amount');if(await save({extras:[...(b.extras||[]),{label,amt,at:Date.now()}]},'Charge added: '+label+' '+rs(amt)))toast('Charge added')};
 }
 
@@ -1071,7 +1110,12 @@ function renderProp(){
    <label class="row" style="gap:10px;flex-wrap:nowrap;margin-top:8px"><input type="checkbox" id="eC" ${p.cafe!==false?'checked':''} style="width:22px;height:22px;accent-color:var(--br)"><span>Café visitors can order by scanning</span></label>
    <button class="btn pri" style="width:100%;margin-top:14px">Save details</button></form>
   <div style="display:grid;gap:16px">
-   <form class="card rv" style="--i:3" id="hiF"><h3 style="font-size:24px">House info</h3><p class="muted" style="margin:4px 0 0">Shown on your page. Diya, the ${BRAND} assistant, uses it to answer guests' questions.</p>
+   <form class="card rv" style="--i:3" id="pyF"><h3 style="font-size:24px">Payments & advance</h3><p class="muted" style="margin:4px 0 0">Guests see exactly how much to pay now and how much at the property. Money goes straight to your UPI — ${BRAND} takes no commission.</p>
+    <label class="f" for="pyA">Advance to confirm a booking</label><select class="i" id="pyA">${ADV_OPTS.map(v=>`<option value="${v}" ${v===advPct(p)?'selected':''}>${v?v+'% of the stay':'No advance — pay at the property'}</option>`).join('')}</select>
+    <div class="grid2"><div><label class="f" for="pyU">Your UPI ID</label><input class="i" id="pyU" placeholder="name@okhdfcbank" value="${esc(p.pay?.upi||'')}" autocomplete="off"></div><div><label class="f" for="pyN">Name shown to guests</label><input class="i" id="pyN" value="${esc(p.pay?.payee||p.name)}"></div></div>
+    <p class="note">Guests pay with any UPI app and enter the reference number; you tick "Mark received" on their bill after checking your bank app.</p>
+    <button class="btn pri" style="margin-top:12px;width:100%">Save payment settings</button></form>
+   <form class="card rv" style="--i:3" id="hiF"><h3 style="font-size:24px">House info</h3><p class="muted" style="margin:4px 0 0">Shown on your page. Tara, the ${BRAND} assistant, uses it to answer guests' questions.</p>
     ${POLF.map(([k,l])=>`<label class="f" for="hi-${k}">${esc(l)}</label>${['cancel','meals','reach'].includes(k)?`<textarea class="i" id="hi-${k}" style="min-height:60px">${esc((p.pol||{})[k]||'')}</textarea>`:`<input class="i" id="hi-${k}" value="${esc((p.pol||{})[k]||'')}">`}`).join('')}
     <button class="btn pri" style="margin-top:12px;width:100%">Save house info</button></form>
    <form class="card rv" style="--i:3" id="grF"><h3 style="font-size:24px">Google rating</h3><p class="muted" style="margin:4px 0 0">Shown on your page with a link to your Google listing.</p>
@@ -1094,6 +1138,7 @@ function renderProp(){
     const patch={name:$('#eN').value.trim(),type:$('#eT').value,phone:$('#ePh').value.trim(),village:$('#eV').value.trim(),about:$('#eA').value.trim(),lat,lng,gpsOk:p.gpsOk||moved,selfTabs:$('#eS').checked,cafe:$('#eC').checked,dest:$('#eD').value,scene:$('#eSc').value};
     if(JSON.stringify(rooms.map(r=>[r.name,r.cap,r.tariff]))!==JSON.stringify(old.map(r=>[r.name,r.cap,r.tariff])))patch.rooms=rooms;
     if(await saveProp(p,patch))toast('Saved')};
+  $('#pyF').onsubmit=async e=>{e.preventDefault();const u=$('#pyU').value.trim();if(u&&!upiOk(u))return toast('That UPI ID looks wrong — it should be like name@bank');const pct=num($('#pyA').value);if(pct>0&&!u&&!p.demo)toast('Tip: add your UPI ID so guests can pay the advance online');if(await saveProp(p,{adv:{pct},pay:{upi:u,payee:$('#pyN').value.trim().slice(0,60)}}))toast('Payment settings saved')};
   $('#hiF').onsubmit=async e=>{e.preventDefault();const po={};POLF.forEach(([k])=>{const v=$('#hi-'+k).value.trim().slice(0,400);if(v)po[k]=v});if(await saveProp(p,{pol:po}))toast('House info saved')};
   $('#grF').onsubmit=async e=>{e.preventDefault();const u=$('#gU').value.trim();if(u&&!/^https:\/\//.test(u))return toast('Paste the full https:// link');const r=num($('#gR').value);if(r<0||r>5)return toast('Rating must be 0–5');
     if(await saveProp(p,{gurl:u,grating:r,gcount:Math.round(num($('#gC').value)),gat:Date.now()}))toast('Rating saved')};
@@ -1110,20 +1155,21 @@ function renderQR(){
   loadQR(url);
 }
 let qrLib=null;
-function loadQR(url){
-  const go=()=>{const el=$('#qr');if(!el)return;el.innerHTML='';try{new QRCode(el,{text:url,width:480,height:480,colorDark:'#0d5c63',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent=url}};
+function loadUpiQR(){const el=$('#upiqr');if(!el)return;loadQR(el.dataset.u,'#upiqr')}
+function loadQR(url,sel='#qr'){
+  const go=()=>{const el=$(sel);if(!el)return;el.innerHTML='';try{new QRCode(el,{text:url,width:480,height:480,colorDark:'#0d5c63',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent=url}};
   if(window.QRCode)return go();
   if(!qrLib)qrLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
-  qrLib.then(go,()=>{const el=$('#qr');if(el){el.innerHTML='';const c=document.createElement('code');c.textContent=url;el.append('QR code needs internet to draw. Scan link: ',c)}});
+  qrLib.then(go,()=>{const el=$(sel);if(el){el.innerHTML='';const c=document.createElement('code');c.textContent=url;el.append('QR code needs internet to draw. Scan link: ',c)}});
 }
 
 /* ---------- DIYA: the Atithi assistant (built-in answers + Claude when available) ---------- */
 let sampleFn=null;
-function diyaIco(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><path class="dflame" d="M16 3 C19 8 21 11 21 14 a5 5 0 0 1 -10 0 C11 11 13 8 16 3Z" fill="#ffb238"/><path d="M16 8 C17.6 11 18.5 12.5 18.5 14.2 a2.5 2.5 0 0 1 -5 0 C13.5 12.5 14.4 11 16 8Z" fill="#fff3c4"/><path d="M3 19 h26 c-1 6.5 -6.5 10 -13 10 S4 25.5 3 19Z" fill="#c8452b"/><path d="M3 19 h26" stroke="#f26b4f" stroke-width="2.4" stroke-linecap="round"/><path d="M9 23.5 h14" stroke="#ffd2a8" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></svg>`}
+function diyaIco(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="#0d5c63"/><path class="dflame" d="M16 5.5 L18.9 12.6 L26.5 13.2 L20.7 18.1 L22.5 25.5 L16 21.5 L9.5 25.5 L11.3 18.1 L5.5 13.2 L13.1 12.6Z" fill="#ffc94a" stroke="#fff3c4" stroke-width=".8" stroke-linejoin="round"/><path class="dspark" d="M25.5 4.5 l.9 2.2 2.2.9 -2.2.9 -.9 2.2 -.9 -2.2 -2.2 -.9 2.2 -.9Z" fill="#fff"/></svg>`}
 const CONCEPTS=[
 ['checkin',/check.?in|check.?out|arriv|early|late checkout|what time.*(come|reach)|timing.*room/],
 ['cancel',/cancel|refund|change (my )?date|reschedul|postpone/],
-['pay',/\bpay|payment|upi|cash|card|gpay|phonepe|paytm|advance|deposit|settle/],
+['pay',/\bpay|payment|upi|cash|card|gpay|phonepe|paytm|advance|deposit|token amount|settle/],
 ['food',/food|meal|breakfast|lunch|dinner|menu|eat|kitchen|veg|jain|thali|cook|hungry|snack/],
 ['order',/order|how.*(get|ask).*(food|tea|chai)|room service/],
 ['bill',/\bbill|total|balance|how much|amount|charge|spent|kitna/],
@@ -1173,10 +1219,10 @@ const po=(p,k,d)=>(p?.pol||{})[k]||d;
 const dot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t};
 const needP=(c,f)=>c.p?f(c.p):'Open a stay\'s page (or scan its QR) and ask me again — every property sets this itself, and I\'ll give you their exact answer.';
 const KB={
- what:c=>c.role==='owner'?`I'm Diya, ${BRAND}'s helper for hosts. Ask me how to add a phone booking, print your QR, handle orders, settle a bill, add photos, or what ${BRAND} costs.`:`I'm Diya, your ${BRAND} helper. ${BRAND} lets you book small stays directly, then order food and services by scanning the property's QR, with one live bill you and your host both see. Ask me about check-in, food, Wi-Fi, getting there, or your bill.`,
+ what:c=>c.role==='owner'?`I'm Tara, ${BRAND}'s helper for hosts. Ask me how to add a phone booking, print your QR, handle orders, settle a bill, add photos, or what ${BRAND} costs.`:`I'm Tara, your ${BRAND} helper. ${BRAND} lets you book small stays directly, then order food and services by scanning the property's QR, with one live bill you and your host both see. Ask me about check-in, food, Wi-Fi, getting there, or your bill.`,
  checkin:c=>needP(c,p=>`At ${p.name}, check-in is from ${po(p,'checkin','12:00 pm')} and check-out is by ${po(p,'checkout','10:00 am')}. For an early arrival or late check-out, ask the host${p.phone?` (${p.phone})`:''} — it depends on the rooms that day.`),
  cancel:c=>needP(c,p=>`Cancellation at ${p.name}: ${dot(po(p,'cancel','not added yet — ask the host before you book'))} ${BRAND} itself charges no booking or cancellation fee.`),
- pay:c=>c.role==='owner'?KB.payout(c):`You pay the property directly — ${c.p?po(c.p,'pay','UPI or cash'):'usually UPI or cash'}. ${BRAND} never holds your money and adds no booking fee. Every payment the host records shows on your Bill tab.`,
+ pay:c=>c.role==='owner'?KB.payout(c):`${c.p?(advPct(c.p)?`${c.p.name} asks for a ${advPct(c.p)}% advance to confirm a booking, paid by UPI straight to the host; the rest is paid at the property.`:`${c.p.name} takes no advance — you pay at the property.`):'Each property sets its own advance (for example 10%, 20% or 30%), shown before you book; the rest is paid at the property.'} You pay the host directly — ${BRAND} never holds your money and charges no booking fee. After a UPI payment you enter the reference number, the host marks it received, and it shows on your bill.`,
  food:c=>needP(c,p=>{const m=menuOf(p);return `${p.name} has ${m.length} dishes on its menu${m.length?` (from ${rs(Math.min(...m.map(x=>priceOf(p,x))))})`:''}. ${dot(po(p,'meals',''))} Once you're at the property, scan the QR, pick your room, and order from the Menu tab — every item shows its price and live status.`}),
  order:c=>`Scan the QR code at the property → tap "I'm staying here" (or your name if the host added your booking) → enter your name, room number and WhatsApp number → order from the Menu or Services tab. Each order shows its price and moves from Awaiting → Accepted → Preparing → Ready → Delivered.`,
  bill:c=>{if(c.b){const t=totals(c.b.id);return `Your bill so far is ${rs(t.total)}: rooms ${rs(t.stay)}, food & drinks ${rs(t.food)}, services ${rs(t.serv)}${t.extra?`, other charges ${rs(t.extra)}`:''}${t.disc?`, discount −${rs(t.disc)}`:''}. Paid ${rs(t.paid)}, so ${rs(t.bal)} is due. The Bill tab lists every item with its time.`}
@@ -1201,7 +1247,7 @@ const KB={
  review:c=>c.role==='owner'?`Add your Google rating and listing link under Property → Google rating. Guests can post a verified ${BRAND} review after you finalise their bill.`:`After check-out, open your stay's Bill tab to rate it. Only guests who actually stayed can review, so ratings stay honest.`,
  safety:c=>`In an emergency in India, call 112.${c.p?.phone?` The host's number is ${c.p.phone}.`:' The host\'s number is on the property page.'} Share your live location with someone you trust when trekking to remote stays.`,
  fee:c=>`Listing on ${BRAND} is free while we pilot, and ${BRAND} takes no commission on bookings or food — guests pay you directly by UPI or cash, so the money is yours the same day.`,
- payout:c=>`There's no payout wait: guests pay you directly (UPI, cash or card). Record each payment on the guest's Bill so both of you see the balance update.`,
+ payout:c=>`There's no payout wait: guests pay you directly to your UPI ID. Set your advance % and UPI ID under Property → Payments & advance. When a guest pays online they enter the UPI reference; check your bank app and tap "Mark received" on their bill. Record cash or card payments on the Bill too.`,
  list:c=>`Tap Owner → List your property. Add the name, destination, GPS (paste a Google Maps link), room types with prices and a PIN. Then add photos, house info and your menu from the Property and Menu tabs. It takes about 10 minutes.`,
  photos:c=>`Property tab → Photos & videos. Tag each upload as View, Room (pick the room), Property or Food. Good ones: each room in daylight, the bathroom, the view, food. Photos are resized automatically; videos up to 20 MB.`,
  owner_orders:c=>`Orders tab: new orders pulse at the top. Tap Accept → Start preparing → Mark ready → Mark delivered; the guest sees each step live. To cancel, give a reason — the guest sees it.`,
@@ -1217,14 +1263,14 @@ const ORDER_G=['dispute','bill','phonebook','cafe','checkin','cancel','pay','foo
 const ORDER_O=['stats','fee','payout','list','phonebook','photos','owner_orders','menu_edit','checkout_bill','eod','whatsapp','dispute','qr','pin','legal','more_bookings','review','cafe','group','bill','pay','what'];
 function kbAnswer(q,c){const cs=concepts(q);if(!cs.length)return null;const order=c.role==='owner'?ORDER_O:ORDER_G;const pick=order.find(k=>cs.includes(k));if(!pick)return null;const f=KB[pick];const a=f?f(c):null;return a}
 function suggestions(c){
-  if(c.role==='owner')return ['How many orders today?','How do I add a phone booking?','What does Atithi cost?','How do I settle a bill?','How do I add photos?'];
+  if(c.role==='owner')return ['How many orders today?','How do guests pay the advance?','How do I add a phone booking?','What does Atithi cost?','How do I settle a bill?'];
   if(c.b)return ['What is my bill so far?','How do I order food?','I see a charge I didn\'t order','Send my summary on WhatsApp'];
-  if(c.p)return [`What time is check-in?`,'What is the cancellation policy?','How do I get there?','Is there Wi-Fi?','What food do they serve?'];
+  if(c.p)return [`How much advance do I pay?`,`What time is check-in?`,'What is the cancellation policy?','How do I get there?','Is there Wi-Fi?','What food do they serve?'];
   return ['How does Atithi work?','Do I need to install an app?','How do I pay?','I booked by phone — how do I order?'];
 }
 function diyaFacts(c){
   const f={app:BRAND,role:c.role,today:todayISO()};
-  if(c.p){const p=c.p;f.property={name:p.name,type:p.type,area:p.village,destination:DST(p.dest)?.name,state:DST(p.dest)?.state,sample_listing:!!p.demo,phone:p.phone||null,gps:`${num(p.lat).toFixed(4)},${num(p.lng).toFixed(4)} (${p.gpsOk?'exact':'approximate'})`,about:p.about,rooms:(p.rooms||[]).map(r=>`${r.name}: ${rs(r.tariff)}/night, sleeps ${r.cap}`),house_info:p.pol||{},menu:menuOf(p).filter(m=>!isOff(p,m)).map(m=>`${m.name} ${rs(priceOf(p,m))}${m.nv?' (non-veg)':''}`),services:servOf(p).map(s=>`${s.name} ${priceOf(p,s)?rs(priceOf(p,s)):'(price on request)'}`)}}
+  if(c.p){const p=c.p;f.property={name:p.name,type:p.type,area:p.village,destination:DST(p.dest)?.name,state:DST(p.dest)?.state,sample_listing:!!p.demo,phone:p.phone||null,gps:`${num(p.lat).toFixed(4)},${num(p.lng).toFixed(4)} (${p.gpsOk?'exact':'approximate'})`,about:p.about,rooms:(p.rooms||[]).map(r=>`${r.name}: ${rs(r.tariff)}/night, sleeps ${r.cap}`),house_info:p.pol||{},advance_percent:advPct(p),pays_by:p.demo?'sample listing (no real payments)':(p.pay&&upiOk(p.pay.upi)?'UPI to the host (guest enters UTR, host verifies)':'at the property'),menu:menuOf(p).filter(m=>!isOff(p,m)).map(m=>`${m.name} ${rs(priceOf(p,m))}${m.nv?' (non-veg)':''}`),services:servOf(p).map(s=>`${s.name} ${priceOf(p,s)?rs(priceOf(p,s)):'(price on request)'}`)}}
   if(c.b){const t=totals(c.b.id);f.my_booking={name:c.b.name,rooms:c.b.rooms,status:LBL[c.b.status],bill:{rooms:t.stay,food:t.food,services:t.serv,extras:t.extra,discount:t.disc,total:t.total,paid:t.paid,balance:t.bal,open_orders:t.open}}}
   if(c.role==='owner'&&c.p)f.owner_today=KB.stats(c);
   return f;
@@ -1235,14 +1281,14 @@ async function askDiya(q){
   const local=kbAnswer(q,c);
   if(sampleFn){
     try{
-      const sys=`You are Diya, the friendly assistant inside ${BRAND} — a web app (no install) where small homestays, camps, cottages and beach huts in India take bookings, and guests order food and services by scanning the property's QR code, with one live, itemised bill both sides see. You are talking to a ${c.role==='owner'?'property OWNER using the owner desk':'GUEST'}.
+      const sys=`You are Tara, the friendly assistant inside ${BRAND} — a web app (no install) where small homestays, camps, cottages and beach huts in India take bookings, and guests order food and services by scanning the property's QR code, with one live, itemised bill both sides see. You are talking to a ${c.role==='owner'?'property OWNER using the owner desk':'GUEST'}.
 Rules: Answer in 1-4 short sentences of plain text (no markdown, no lists unless steps are needed). Use ₹ for money. Use ONLY the facts below and the help notes; never invent prices, policies, phone numbers or availability. If the answer isn't there, say so briefly and suggest asking the host${c.p?.phone?' at '+c.p.phone:''}. Sample listings are fictional demos — mention that if someone tries to really book one. Reply in the user's language (Hindi, Hinglish or English).
 FACTS: ${JSON.stringify(diyaFacts(c))}
 HELP NOTES:
 ${kbDigest(c)}`;
       const who=c.role==='owner'?'Owner':'Guest';
-      const convo=S.chat.filter(m=>m!==msg&&m.text).slice(-9).map(m=>(m.who==='me'?who:'Diya')+': '+m.text).join('\n');
-      const res=await sampleFn(sys+'\n\nCONVERSATION:\n'+convo+'\n\nWrite Diya\'s reply to the last '+who+' message only.',{modelTier:'quick',cache:false,onText:({text})=>{msg.text=text;msg.busy=false;drawChat()}});
+      const convo=S.chat.filter(m=>m!==msg&&m.text).slice(-9).map(m=>(m.who==='me'?who:'Tara')+': '+m.text).join('\n');
+      const res=await sampleFn(sys+'\n\nCONVERSATION:\n'+convo+'\n\nWrite Tara\'s reply to the last '+who+' message only.',{modelTier:'quick',cache:false,onText:({text})=>{msg.text=text;msg.busy=false;drawChat()}});
       msg.text=(res&&res.text)||msg.text||local||'Sorry, I could not answer that.';msg.busy=false;drawChat();return;
     }catch(e){if(e&&e.code==='not_granted')sampleFn=null}
   }
@@ -1257,7 +1303,7 @@ function drawChat(){
 function openDiya(pid){
   S.diyaP=pid||null;const c=diyaCtx();const pan=$('#diya');pan.hidden=false;document.body.classList.add('dyopen');
   $('#dyCtx').textContent=(c.role==='owner'?'Owner help':'Guest help')+(c.p?' · '+c.p.name:'');
-  if(!S.chat.length)S.chat.push({who:'diya',text:c.role==='owner'?`Namaste! I'm Diya. I can help you run ${c.p?c.p.name:'your property'} on ${BRAND} — bookings, orders, bills, photos and more.`:`Namaste! I'm Diya, your ${BRAND} helper.${c.p?` Ask me anything about ${c.p.name} — check-in, food, Wi-Fi, getting there.`:' Ask me about stays, ordering food, or your bill.'}`});
+  if(!S.chat.length)S.chat.push({who:'diya',text:c.role==='owner'?`Namaste! I'm Tara. I can help you run ${c.p?c.p.name:'your property'} on ${BRAND} — bookings, orders, bills, photos and more.`:`Namaste! I'm Tara — like the star travellers follow. I'm your ${BRAND} helper.${c.p?` Ask me anything about ${c.p.name} — check-in, food, Wi-Fi, getting there.`:' Ask me about stays, ordering food, or your bill.'}`});
   drawChat();setTimeout(()=>$('#dyIn')?.focus(),80);
 }
 function closeDiya(){$('#diya').hidden=true;document.body.classList.remove('dyopen');S.diyaP=null}
@@ -1276,6 +1322,12 @@ document.addEventListener('click',async e=>{
   else if(a==='zoom'){const p=PR(r.slice(2));const m=(p?.media||[]).find(x=>x.id===k);if(!m)return;$('#dlgBody').innerHTML=`<img src="${esc(msrc(m))}" alt="" style="width:100%;border-radius:14px;display:block">${m.caption?`<p>${esc(m.caption)}</p>`:''}<button class="btn" style="margin-top:10px;width:100%" data-act="close">Close</button>`;$('#dlg').showModal()}
   else if(a==='rq+'||a==='rq-'){e.preventDefault();const pid=r.slice(2),bk=S.bk[pid];bk.in=$('#bIn').value;bk.out=$('#bOut').value;bk.guests=$('#bG').value;bk.name=$('#bName').value;bk.phone=$('#bPh').value;bk.q[id]=Math.max(0,num(bk.q[id])+(a==='rq+'?1:-1));render()}
   else if(a==='claim'){S.claim=id}
+  else if(a==='paysim'||a==='paydone'){const b=S.bookings[id];if(!b)return;const amt=num(el.dataset.amt);let ref;
+    if(a==='paydone'){ref=($('#utr')?.value||'').replace(/\s/g,'');if(!/^[A-Za-z0-9]{6,22}$/.test(ref))return toast('Enter the UPI reference / UTR number from your UPI app')}else ref='DEMO'+Math.random().toString().slice(2,8);
+    const pay={id:uid('P'),amt,mode:'UPI',ref,at:Date.now(),by:'guest',status:'pending',kind:k};
+    if(await put('bookings',id,{...b,pays:[...(b.pays||[]),pay],log:[...(b.log||[]),logE('guest',`Paid ${rs(amt)} ${k} by UPI (ref ${ref}) — waiting for the host to verify`)]}))toast('Sent — the host will verify it')}
+  else if(a==='payok'||a==='payno'){const b=S.bookings[id];const i=num(el.dataset.i);const ps=[...(b.pays||[])];const x=ps[i];if(!x)return;ps[i]={...x,status:a==='payok'?'verified':'rejected',checkedAt:Date.now()};
+    if(await put('bookings',id,{...b,pays:ps,log:[...(b.log||[]),logE('property',a==='payok'?`Payment ${rs(x.amt)} (ref ${x.ref}) marked received`:`Payment ${rs(x.amt)} (ref ${x.ref}) marked NOT received`)]}))toast(a==='payok'?'Marked received':'Marked not received')}
   else if(a==='diya'){openDiya(k||null)}
   else if(a==='dyclose'){closeDiya()}
   else if(a==='dyq'){askDiya(k)}

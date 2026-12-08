@@ -14,16 +14,18 @@
 - Scan the property QR, then either start a room tab (name, room number, WhatsApp; no booking needed) or a café tab (name, table)
 - Order food and services, with live status (Awaiting → Accepted → Preparing → Ready → Delivered)
 - One bill shared with the host: room charges, every order with its time and room, extras, payments, balance and a full activity log
+- Transparent payments: a price breakdown before booking (advance %, pay-at-property amount, ₹0 platform fee); advance and balance paid by UPI straight to the host (deep link, QR and UTR reference); the host marks it received; only verified payments count on the bill
 - WhatsApp day summary, My trips, and verified reviews after checkout
 
 **For owners**
 - Register a property: destination, setting, GPS (paste a Google Maps link), rooms, PIN
 - Orders desk, bookings (online, phone and walk-in), open QR and café tabs
 - Menu editor, prices, availability, and photo and video uploads
+- Payments: set the advance (0–100%) and UPI ID; verify or reject guest UPI payments; see payments to verify on the desk
 - Bills: payments, charges, discounts, finalise, and copy as a WhatsApp message
 - End-of-day WhatsApp summaries, a printable QR card, house info, and the Google rating link
 
-**Diya, the assistant (guest and owner)**
+**Tara, the assistant (guest and owner)**
 - Built-in answers to the most common questions (check-in, cancellation, payment, food, Wi-Fi, power, hot water, pets, parking, directions, bills, disputes, fees, phone bookings, QR, photos, legal registration and more)
 - Knows the context: the property being viewed, the guest's own bill, and the owner's numbers for today
 - When opened inside Claude, also uses Claude for free-form questions (Hindi, Hinglish or English)
@@ -57,15 +59,16 @@ python tools/e2e_test.py 390    # phone width
 python tools/e2e_test.py 1280   # desktop width
 ```
 
-The test covers 44 checks: booking, owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Diya (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
+The test covers 54 checks: booking, advance payment (simulated and UPI with UTR, owner verification), owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Tara (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
 
 ## Going live (to do)
 
 1. **Hosting and database.** Host `index.html` on a domain and move storage (properties, bookings, orders, reviews) to a backend such as Firebase, Supabase or Google Sheets with Apps Script.
 2. **Real owner logins** to replace the demo PIN, and keep guest phone numbers visible only to the property that holds the booking.
-3. **WhatsApp Business API** (for example Interakt, Gupshup or Twilio) for automatic end-of-day summaries.
-4. **AI service for Diya** outside Claude, for free-form answers. The built-in answers already work offline.
-5. **Google Places API** to sync Google ratings automatically. For now owners enter their rating by hand.
+3. **Payment gateway (optional).** UPI with host verification works today; Razorpay or Cashfree can add automatic confirmation and refunds (needs a backend and KYC).
+4. **WhatsApp Business API** (for example Interakt, Gupshup or Twilio) for automatic end-of-day summaries.
+5. **AI service for Tara** outside Claude, for free-form answers. The built-in answers already work offline.
+6. **Google Places API** to sync Google ratings automatically. For now owners enter their rating by hand.
 
 ---
 © Atithi. All rights reserved. Proprietary; not open source.

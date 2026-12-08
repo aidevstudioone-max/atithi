@@ -1,4 +1,4 @@
-"""End-to-end test for Atithi. Runs the app inside a sandboxed iframe (like the Claude viewer).
+"""End-to-end test for Atithi (54 checks). Runs the app in a sandboxed iframe like the Claude viewer.
 Usage: pip install playwright pillow && playwright install chromium && python tools/e2e_test.py 390
 """
 import sys,os,traceback
@@ -57,6 +57,9 @@ with sync_playwright() as p:
         ok('Booking: request confirmation dialog','Booking requested' in fr().inner_text('#dlg'))
         f.locator('#dlg a.btn.pri').click();pg.wait_for_timeout(400)
         ok('Booking: guest sees "requested" + menu preview','Booking requested' in txt() and 'Menu at' in txt())
+        t=txt();ok('Payment: breakdown shows 20% advance + balance','Advance (20%)' in t and '₹1,760' in t and '₹7,040' in t and 'fee' in t)
+        f.locator('[data-act=paysim]').click();pg.wait_for_timeout(400)
+        ok('Payment: advance sent, awaiting host','waiting for Cedar Hollow Homestay to verify' in txt())
         go('trips');ok('My trips lists the booking','Cedar Hollow' in txt())
     step('booking',s3)
     # 4 owner login + confirm
@@ -65,6 +68,10 @@ with sync_playwright() as p:
         ok('Owner: wrong PIN refused',fr().evaluate('location.hash')=='#owner')
         f.locator('#ogK').fill('1234');f.locator('#ogF button.pri').click();pg.wait_for_timeout(500)
         ok('Owner: PIN 1234 opens desk',fr().evaluate('location.hash')=='#desk' and 'Property desk' in txt())
+        go('bookings');ok('Owner: sees advance to verify','sent — verify on the bill' in txt())
+        f.locator('a.btn.sm[href^="#bill-"]').first.click();pg.wait_for_timeout(400)
+        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(400)
+        ok('Owner: advance marked received','Verified by host' in txt() and 'marked received' in txt())
         go('bookings');f.locator('[data-act=confirm]').first.click();f.locator('#cfR').fill('201, 202');f.locator('[data-act=confirmok]').click();pg.wait_for_timeout(400)
         ok('Owner: booking confirmed with rooms','Rooms 201, 202' in txt() or 'Room 201, Room 202' in txt())
     step('owner confirm',s4)
@@ -78,6 +85,7 @@ with sync_playwright() as p:
         f.locator('[data-act=review]').click();f.locator('#rRoom').select_option('202');f.locator('[data-act=place]').click();pg.wait_for_timeout(400)
         ok('Guest: order placed (Orders 1)','Orders (1)' in txt())
         ok('Guest: bill = 2 rooms x 2 nights + food + wood (₹9,900)','₹9,900' in txt())
+        f.locator('[data-act=gtab][data-k=bill]').click();pg.wait_for_timeout(300);ok('Guest: verified advance counts as paid (balance ₹8,140)','₹8,140' in txt() and 'Verified by host' in txt())
     step('guest order',s5)
     # 6 owner processes order
     def s6():
@@ -123,16 +131,16 @@ with sync_playwright() as p:
     def s10():
         go('p-saltwind-palolem');f.locator('#dyFab').click();pg.wait_for_timeout(200)
         f.locator('#dyIn').fill('is there wifi');f.locator('#dyIn').press('Enter');pg.wait_for_timeout(300)
-        ok('Diya (guest): property Wi-Fi answer','Wi-Fi at the shack' in fr().inner_text('#dyMsgs'))
+        ok('Tara (guest): property Wi-Fi answer','Wi-Fi at the shack' in fr().inner_text('#dyMsgs'))
         f.locator('[data-act=dyclose]').click()
         go('desk');f.locator('#dyFab').click();pg.wait_for_timeout(200)
         f.locator('#dyIn').fill('how many orders today?');f.locator('#dyIn').press('Enter');pg.wait_for_timeout(300)
         f.locator('#dyIn').fill('what does atithi cost?');f.locator('#dyIn').press('Enter');pg.wait_for_timeout(300)
         f.locator('#dyIn').fill('how do I add a phone booking');f.locator('#dyIn').press('Enter');pg.wait_for_timeout(300)
         m=fr().inner_text('#dyMsgs')
-        ok('Diya (owner): live stats','Today at Cedar Hollow' in m)
-        ok('Diya (owner): pricing answer','no commission' in m)
-        ok('Diya (owner): phone booking how-to','Add phone / walk-in booking' in m)
+        ok('Tara (owner): live stats','Today at Cedar Hollow' in m)
+        ok('Tara (owner): pricing answer','no commission' in m)
+        ok('Tara (owner): phone booking how-to','Add phone / walk-in booking' in m)
         f.locator('[data-act=dyclose]').click()
     step('diya',s10)
     # 11 register new property + photo + house info + menu
@@ -148,6 +156,17 @@ with sync_playwright() as p:
         ok('Menu: dish added','Prawn Curry' in txt())
         go('p-test-shack');t=txt();ok('New property page: beach, GPS exact, house info','Exact pin' in t and '1:00 pm' in t and 'Sample listing' not in t)
         go('explore');f.locator('[data-act=dest][data-k=goa]').click();pg.wait_for_timeout(300);ok('Explore: new property under Goa','Test Shack' in txt())
+        go('prop');f.locator('#pyU').fill('bad upi');f.locator('#pyF button.pri').click();pg.wait_for_timeout(200)
+        f.locator('#pyA').select_option('30');f.locator('#pyU').fill('testshack@okaxis');f.locator('#pyN').fill('Test Shack Stays');f.locator('#pyF button.pri').click();pg.wait_for_timeout(300)
+        go('p-test-shack');f.locator('[data-act="rq+"]').first.click();pg.wait_for_timeout(300);t=txt();ok('UPI: property shows 30% advance (₹1,200 of ₹4,000)','Advance to confirm (30%)' in t and '₹1,200' in t and '₹2,800' in t)
+        f.locator('#bName').fill('UPI Tester');f.locator('#bPh').fill('9123456780');f.locator('#bkF button.ac').click();pg.wait_for_timeout(500)
+        f.locator('#dlg a.btn.pri').click();pg.wait_for_timeout(500);t=txt()
+        ok('UPI: pay box with UPI ID + deep link','testshack@okaxis' in t and fr().locator('a[href^="upi://pay?pa=testshack%40okaxis"]').count()==1)
+        f.locator('[data-act=paydone]').click();pg.wait_for_timeout(200);ok('UPI: UTR required',"waiting for" not in txt())
+        f.locator('#utr').fill('412345678901');f.locator('[data-act=paydone]').click();pg.wait_for_timeout(400)
+        ok('UPI: payment pending with ref','412345678901' in txt() and 'waiting for' in txt())
+        go('bookings');f.locator('a.btn.sm[href^="#bill-"]').first.click();pg.wait_for_timeout(400)
+        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(300);ok('UPI: owner verifies','Verified by host' in txt())
     step('register',s11)
     # 12 QR page renders card
     def s12():
