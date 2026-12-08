@@ -410,7 +410,12 @@ const DEST=[
  {id:'goa',name:'Goa',state:'Goa',scene:'beach',lat:15.009,lng:74.021}];
 const DST=id=>DEST.find(d=>d.id===id);
 const POL_M={checkin:'12:00 pm',checkout:'10:00 am',cancel:'Free cancellation up to 3 days before check-in. After that the first night is charged.',pay:'UPI or cash, paid at the property',meals:'Breakfast 8–10:30 am · Lunch 1–3 pm · Dinner 7:30–10 pm. Order thalis by 6 pm.',wifi:'Wi-Fi in the common area; Jio and Airtel 4G mostly work',power:'Inverter backup for lights and Wi-Fi',hotwater:'Geyser 6–10 am and 6–10 pm; hot water buckets any time on request',pets:'Pets welcome with prior notice',parking:'Free parking near the gate',reach:'Taxi drops at the gate.'};
-const pol=o=>({...POL_M,...o});
+const NEAR={manali:'Old Manali cafés and the Manu Temple are a short walk; Hadimba Temple and the Mall Road are about 3 km; Solang Valley is a 30-minute drive. ATMs and pharmacies on Mall Road.',
+ tosh:'The Kheerganga trek starts nearby, and Kasol is about an hour down the valley by road. Carry cash — the nearest ATMs are in Kasol.',
+ waichin:'Forest trails and viewpoints around the valley; the host can arrange a local guide for treks. Carry cash — there are no ATMs in the valley.',
+ kodaikanal:'Kodai Lake, Coaker\'s Walk and the town market are close by; Pillar Rocks and the pine forest are a short drive. ATMs and pharmacies in town.',
+ goa:'Beach, cafés and water sports a few minutes away; local markets and ATMs within a short scooter ride.'};
+const pol=o=>({rules:'ID proof for every adult at check-in. Quiet after 10 pm. No smoking indoors. Alcohol in moderation, not in common areas.',...POL_M,...o});
 /* All sample listings below are FICTIONAL properties created to demonstrate the platform. */
 const BUILTIN=[
 {id:'cedar-hollow',name:'Cedar Hollow Homestay',type:'Homestay',dest:'manali',village:'Old Manali, Manali',scene:'mountain',lat:32.2396,lng:77.1887,menuMode:'mountain',
@@ -431,7 +436,7 @@ const BUILTIN=[
 {id:'starfall-meadow',name:'Starfall Meadow Camp',type:'Camp',dest:'waichin',village:'Waichin Valley, Kullu',scene:'mountain',lat:32.101,lng:77.282,menuMode:'mountain',
  about:'Glamping tents under very dark skies — bring a warm jacket and stay up for the stars.',rooms:[{id:'mt',name:'Meadow tent',cap:2,tariff:1500},{id:'gt',name:'Glamping tent',cap:3,tariff:2600}],
  pol:pol({checkin:'1:00 pm',wifi:'No Wi-Fi; mobile signal at the viewpoint only',power:'Solar lights and a charging point',reach:'Trek in from the road head; the host shares a route pin.'})},
-{id:'mistwood-kodai',name:'Mistwood Bungalow',type:'Guest house',dest:'kodaikanal',village:'Near the lake, Kodaikanal',scene:'hills',lat:10.2381,lng:77.4892,menuMode:'kodai',
+{id:'mistwood-kodai',name:'Mistwood Bungalow',type:'Guest house',dest:'kodaikanal',village:'Lake area, Kodaikanal',scene:'hills',lat:10.2381,lng:77.4892,menuMode:'kodai',
  about:'An old stone bungalow with a fireplace, a rose garden and misty mornings, ten minutes from the lake.',rooms:[{id:'gr',name:'Garden room',cap:2,tariff:2800},{id:'fs',name:'Fireplace suite',cap:3,tariff:4500}],
  pol:pol({meals:'Breakfast 7:30–10 am · Lunch 12:30–2:30 pm · Dinner 7–9:30 pm',hotwater:'Geyser hot water all day',reach:'Taxi to the gate from Kodaikanal bus stand.'})},
 {id:'pear-tree-kodai',name:'Pear Tree Homestay',type:'Homestay',dest:'kodaikanal',village:'Upper hills, Kodaikanal',scene:'hills',lat:10.2381,lng:77.4892,menuMode:'kodai',
@@ -443,7 +448,7 @@ const BUILTIN=[
 {id:'coconut-lane-anjuna',name:'Coconut Lane Homestay',type:'Homestay',dest:'goa',village:'Anjuna, North Goa',scene:'beach',lat:15.5833,lng:73.7333,menuMode:'goa',
  about:'A Portuguese-style family home in a quiet lane, a scooter ride from the flea market and the beach.',rooms:[{id:'ad',name:'AC double',cap:2,tariff:2600},{id:'fr',name:'Family room',cap:4,tariff:4200}],
  pol:pol({checkout:'11:00 am',meals:'Breakfast 8–10:30 am · Dinner on request by 5 pm',hotwater:'Geyser hot water all day',parking:'Car and scooter parking in the compound',reach:'Taxi to the gate. Scooters can be hired here.'})}
-].map(p=>({status:'live',demo:true,pin:'1234',gpsOk:false,sampleRooms:true,adv:{pct:{'cedar-hollow':20,'apple-loft':30,'cloudline-tosh':10,'last-village-camps':10,'pine-pebble':20,'starfall-meadow':30,'mistwood-kodai':25,'pear-tree-kodai':10,'saltwind-palolem':30,'coconut-lane-anjuna':20}[p.id]||0},...p}));
+].map(p=>({...p,pol:{nearby:NEAR[p.dest],...p.pol}})).map(p=>({status:'live',demo:true,pin:'1234',gpsOk:false,sampleRooms:true,adv:{pct:{'cedar-hollow':20,'apple-loft':30,'cloudline-tosh':10,'last-village-camps':10,'pine-pebble':20,'starfall-meadow':30,'mistwood-kodai':25,'pear-tree-kodai':10,'saltwind-palolem':30,'coconut-lane-anjuna':20}[p.id]||0},...p}));
 /* Old IDs that must never show again */
 const RETIRED=['wildwood-waichin','alexanders-lodge','monk-hut','negis-waichin-camps','vedas-homestay'];
 const TYPES=['Homestay','Camp','Cottage','Lodge','Hostel','Cottages & cafe','Guest house','Beach shack','Beach resort','Café'];
@@ -725,7 +730,7 @@ function reviewsHtml(p){
    ${rv.length?`<div><div style="font-size:40px;font-family:'Baloo 2';font-weight:800;line-height:1">${avg(rv).toFixed(1)}</div><div class="stars">${starsTxt(avg(rv))}</div><div class="muted" style="font-size:14px">${rv.length} verified ${BRAND} stay${rv.length>1?'s':''}</div></div>`:`<div class="muted" style="font-size:15px">No ${BRAND} reviews yet — only guests who stayed can review.</div>`}</div>
    ${rv.slice(0,6).map(r=>`<div class="rev"><div class="row"><b>${esc(r.name||'Guest')}</b><span class="stars">${starsTxt(r.stars)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${tfmt(r.at)}</span></div>${r.text?`<div style="margin-top:4px">${esc(r.text)}</div>`:''}<div class="muted" style="font-size:12.5px">Verified stay</div></div>`).join('')}</div>`;
 }
-const POLF=[["checkin", "Check-in time"], ["checkout", "Check-out time"], ["cancel", "Cancellation policy"], ["pay", "How guests pay"], ["meals", "Meal timings"], ["wifi", "Wi-Fi & mobile network"], ["power", "Power backup"], ["hotwater", "Hot water"], ["pets", "Pets"], ["parking", "Parking"], ["reach", "Getting there"]];
+const POLF=[["checkin", "Check-in time"], ["checkout", "Check-out time"], ["cancel", "Cancellation policy"], ["pay", "How guests pay"], ["meals", "Meal timings"], ["wifi", "Wi-Fi & mobile network"], ["power", "Power backup"], ["hotwater", "Hot water"], ["pets", "Pets"], ["parking", "Parking"], ["reach", "Getting there"], ["rules", "House rules"], ["nearby", "Nearby"]];
 function polHtml(p,i){const po=p.pol||{};const rows=POLF.filter(([k])=>po[k]);return `<div class="card rv" style="--i:${i}"><div class="row"><h3 style="font-size:22px">House info</h3><span class="sp"></span><button class="btn sm" data-act="diya" data-k="${esc(p.id)}">${diyaIco(20)} Ask Tara</button></div>${rows.length?`<dl class="kv" style="margin-top:10px">${rows.map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(po[k])}</dd>`).join('')}</dl>`:'<p class="muted">The host hasn\'t added house info yet — ask Tara or call them.</p>'}</div>`}
 function renderPropPage(pid){
   const p=PR(pid);if(!p){$('#app').innerHTML=`<div class="empty card"><h3>Property not found</h3><p><a href="#explore">All stays</a></p></div>`;return}
@@ -1116,14 +1121,14 @@ function renderProp(){
     <p class="note">Guests pay with any UPI app and enter the reference number; you tick "Mark received" on their bill after checking your bank app.</p>
     <button class="btn pri" style="margin-top:12px;width:100%">Save payment settings</button></form>
    <form class="card rv" style="--i:3" id="hiF"><h3 style="font-size:24px">House info</h3><p class="muted" style="margin:4px 0 0">Shown on your page. Tara, the ${BRAND} assistant, uses it to answer guests' questions.</p>
-    ${POLF.map(([k,l])=>`<label class="f" for="hi-${k}">${esc(l)}</label>${['cancel','meals','reach'].includes(k)?`<textarea class="i" id="hi-${k}" style="min-height:60px">${esc((p.pol||{})[k]||'')}</textarea>`:`<input class="i" id="hi-${k}" value="${esc((p.pol||{})[k]||'')}">`}`).join('')}
+    ${POLF.map(([k,l])=>`<label class="f" for="hi-${k}">${esc(l)}</label>${['cancel','meals','reach','rules','nearby'].includes(k)?`<textarea class="i" id="hi-${k}" style="min-height:60px">${esc((p.pol||{})[k]||'')}</textarea>`:`<input class="i" id="hi-${k}" value="${esc((p.pol||{})[k]||'')}">`}`).join('')}
     <button class="btn pri" style="margin-top:12px;width:100%">Save house info</button></form>
    <form class="card rv" style="--i:3" id="grF"><h3 style="font-size:24px">Google rating</h3><p class="muted" style="margin:4px 0 0">Shown on your page with a link to your Google listing.</p>
     <label class="f" for="gU">Your Google Maps listing link</label><input class="i" id="gU" value="${esc(p.gurl||'')}" placeholder="https://maps.app.goo.gl/…">
     <div class="grid2"><div><label class="f" for="gR">Rating (0–5)</label><input class="i num" id="gR" type="number" step="0.1" min="0" max="5" value="${p.grating?num(p.grating):''}"></div><div><label class="f" for="gC">Number of reviews</label><input class="i num" id="gC" type="number" min="0" value="${p.gcount?num(p.gcount):''}"></div></div>
     <button class="btn pri" style="margin-top:12px">Save rating</button>${p.gat?`<p class="note">Last updated ${tfmt(p.gat)}</p>`:''}</form>
    <div class="card rv" style="--i:4"><h3 style="font-size:24px">Guest reviews on ${BRAND}</h3>${rv.length?`<p><b style="font-size:26px">${avg(rv).toFixed(1)}</b> <span class="stars">${starsTxt(avg(rv))}</span> · ${rv.length} review${rv.length>1?'s':''}</p>${rv.slice(0,4).map(r=>`<div class="rev"><b>${esc(r.name)}</b> <span class="stars">${starsTxt(r.stars)}</span>${r.text?`<div>${esc(r.text)}</div>`:''}</div>`).join('')}`:'<p class="muted">Guests can review after you finalise their bill.</p>'}</div>
-   <form class="card rv" style="--i:5" id="pinF"><h3 style="font-size:22px">Owner PIN</h3><label class="f" for="nK">New PIN (4–6 digits)</label><input class="i num" id="nK" inputmode="numeric" maxlength="6" style="letter-spacing:.3em"><button class="btn" style="margin-top:12px">Change PIN</button></form>
+   <form class="card rv" style="--i:5" id="pinF"><h3 style="font-size:22px">Owner PIN</h3><label class="f" for="nK">New PIN (4–6 digits)</label><input class="i num" id="nK" inputmode="numeric" maxlength="6" style="letter-spacing:.3em"><div class="row" style="margin-top:12px"><button class="btn">Change PIN</button><button type="button" class="btn ghost dang" data-act="lockdesk">Lock desk on this phone</button></div></form>
   </div></div>`;
   const tSel=$('#mT'),rw=$('#mRw');const syncT=()=>{rw.style.display=tSel.value==='room'?'':'none'};tSel.onchange=syncT;syncT();
   const upload=async files=>{files=[...files];if(!files.length)return;const st=$('#mSt');const added=[];
@@ -1167,25 +1172,25 @@ function loadQR(url,sel='#qr'){
 let sampleFn=null;
 function diyaIco(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="#0d5c63"/><path class="dflame" d="M16 5.5 L18.9 12.6 L26.5 13.2 L20.7 18.1 L22.5 25.5 L16 21.5 L9.5 25.5 L11.3 18.1 L5.5 13.2 L13.1 12.6Z" fill="#ffc94a" stroke="#fff3c4" stroke-width=".8" stroke-linejoin="round"/><path class="dspark" d="M25.5 4.5 l.9 2.2 2.2.9 -2.2.9 -.9 2.2 -.9 -2.2 -2.2 -.9 2.2 -.9Z" fill="#fff"/></svg>`}
 const CONCEPTS=[
-['checkin',/check.?in|check.?out|arriv|early|late checkout|what time.*(come|reach)|timing.*room/],
+['checkin',/check.?in|check.?out|arriv|early|late checkout|what time.*(come|reach)|timing.*room|\bcome at\b|reach (at|by) \d|\b\d{1,2} ?(am|pm)\b|train is late|flight is late|bus is late|running late|delay/],
 ['cancel',/cancel|refund|change (my )?date|reschedul|postpone/],
 ['pay',/\bpay|payment|upi|cash|card|gpay|phonepe|paytm|advance|deposit|token amount|settle/],
-['food',/food|meal|breakfast|lunch|dinner|menu|eat|kitchen|veg|jain|thali|cook|hungry|snack/],
+['food',/food|meal|breakfast|lunch|dinner|menu|\beat\b|\beating\b|kitchen|thali|cook|hungry|snack/],
 ['order',/order|how.*(get|ask).*(food|tea|chai)|room service/],
 ['bill',/\bbill|total|balance|how much|amount|charge|spent|kitna/],
 ['dispute',/wrong|didn.?t order|not ordered|extra charge|overcharg|mistake|dispute|disagree/],
 ['whatsapp',/whatsapp|summary|message me|notif/],
 ['book',/\bbook|reserv|availability|available room|vacan/],
-['phonebook',/(book|booked).*(phone|call)|phone booking|walk.?in booking|add (a )?booking|called the|on call/],
-['app',/install|download|app store|play store|need (an |the )?app/],
+['phonebook',/(book|booked).*(phone|call)|phone booking|walk.?in (booking|guest)|add (a )?booking|called the|on call/],
+['app',/install|download|app store|play store|\bapp\b/],
 ['qr',/\bqr|scan/],
 ['wifi',/wi.?fi|internet|network|signal|jio|airtel|data|work from/],
 ['power',/power|electric|backup|charging|charge my phone|inverter|light cut/],
 ['hotwater',/hot water|geyser|shower|bath|bucket/],
 ['pets',/\bpet|dog|cat\b|puppy/],
 ['parking',/park|car\b|bike|scooter parking/],
-['reach',/reach|direction|route|how (do|to) (i )?get|location|gps|map|where is|road|trek|distance|taxi/],
-['services',/bonfire|wood|blanket|heater|towel|sunbed|scooter|laundry|cleaning|fireplace|service/],
+['reach',/reach|direction|route|how (do|to) (i )?get|location|gps|map|where is|road|distance/],
+['services',/bonfire|wood|blanket|heater|towel|sunbed|scooter|laundry|cleaning|fireplace|taxi|\bcab\b|pickup|pick up|drop to|service/],
 ['group',/group|multiple rooms|two rooms|friends|family.*room|separate bill|split/],
 ['cafe',/caf[eé]|walk.?in|not staying|just eat|table/],
 ['privacy',/privacy|my data|phone number.*(safe|used)|share my/],
@@ -1197,15 +1202,106 @@ const CONCEPTS=[
 ['photos',/photo|video|picture|image|upload|gallery/],
 ['owner_orders',/accept|prepar|deliver|kitchen order|new order|order queue/],
 ['menu_edit',/add (a )?dish|change price|edit menu|price change|out of stock|switch off/],
-['checkout_bill',/finali[sz]e|check.?out bill|close (the )?bill|record payment|discount|settle (a |the )?bill|settle up/],
+['checkout_bill',/finali[sz]e|check.?out bill|close (the )?bill|record (a |cash |upi |card )?payment|cash payment|paid (in |by )?(cash|card)|discount|settle (a |the )?bill|settle up/],
 ['eod',/end.?of.?day|daily summary|evening summary/],
 ['pin',/\bpin\b|password|log.?in|sign.?in|lock/],
-['legal',/licen[cs]e|registration|legal|gst|tax|police verif|permission|government/],
+['legal',/licen[cs]e|registration|legal|\bgst\b|\btax(es)?\b|police verif|permission|government/],
 ['more_bookings',/more bookings|get guests|marketing|promot|visibility|grow/],
 ['stats',/today|sales|revenue|earn|how many (orders|bookings)|business/],
 ['what',/what is atithi|about atithi|who are you|what can you do|how does (this|atithi) work|hello|^hi\b|namaste/]
 ];
-function concepts(q){q=q.toLowerCase();return CONCEPTS.filter(([,re])=>re.test(q)).map(([c])=>c)}
+/* ---- Tara: understanding Hinglish, typos, dishes, rooms; more topics ---- */
+const NORM=[[/\bwi\s?-?fi\b|\bwify\b|\bwifi\b|\bwiifi\b/g,' wifi '],[/\bchek\s?-?in\b|\bcheckin\b/g,' check in '],[/\bchek\s?-?out\b|\bcheckout\b/g,' check out '],[/cancelation|cancle|cancell?ing/g,'cancel'],[/payemnt|paymnt|paymt/g,'payment'],[/adress|addres\b/g,'address'],[/resturant|restraunt/g,'restaurant'],
+ [/\bkhaa?na\b/g,' food '],[/\bnashta\b/g,' breakfast '],[/\bchai\b/g,' chai tea '],[/\bgaram\s+paa?ni\b/g,' hot water '],[/\bpaa?ni\b/g,' water '],[/\bkamr[ae]\b/g,' room '],[/\bkitn[ae]\b/g,' how much '],[/\bkab\b/g,' when '],[/\bkaise\b/g,' how '],[/\bkaha?n?\b/g,' where '],[/\bra+sta\b/g,' route reach '],
+ [/\bpais[ae]\b/g,' money pay '],[/\bwapas\b/g,' refund '],[/\bkutt?a\b/g,' dog '],[/\bgaa?di\b/g,' car '],[/\bbijli\b/g,' power '],[/\blakdi\b/g,' wood '],[/\bkambal\b/g,' blanket '],[/\bthand\b|\bthandi\b/g,' cold '],[/\bmausam\b/g,' weather '],[/\bdhanyavaa?d\b|\bshukriya\b/g,' thanks '],[/\bbachch?[aeo]\b/g,' kids '],[/\bsharaab\b|\bdaru\b/g,' alcohol '],[/\bbatao\b|\bbataiye\b/g,' tell '],[/\bmilega\b|\bmilegi\b|\bhai kya\b/g,' available ']];
+function normQ(q){q=' '+String(q||'').toLowerCase().replace(/[’']/g,"'")+' ';NORM.forEach(([re,to])=>q=q.replace(re,to));return q.replace(/\s+/g,' ').trim()}
+const STOP=new Set('the a an of to for and or with is are do does you your have has any some can i me my we our please there what how much price cost rate available get want order give menu dish item food veg non room rooms per night one two this that serve served tell'.split(' '));
+function dishHits(q,p){if(!p)return [];const words=q.split(/[^a-z]+/).filter(w=>w.length>2&&!STOP.has(w));if(!words.length)return [];
+  return allItems(p).filter(it=>{const n=it.name.toLowerCase();return words.some(w=>n.split(/[^a-z]+/).some(t=>t.length>2&&(t===w||t.startsWith(w)||w.startsWith(t)&&t.length>3||(w.length>4&&t.length>4&&t.slice(0,5)===w.slice(0,5)))))})}
+function dishAnswer(q,c){
+  const p=c.p;if(!p)return null;const hits=dishHits(q,p);if(!hits.length||hits.length>8)return null;
+  return `At ${p.name}: ${hits.map(it=>`${it.name} — ${priceOf(p,it)?rs(priceOf(p,it)):(it.ask?'price confirmed by staff':'no charge')}${isOff(p,it)?' (not available right now)':''}${it.kind==='food'?(it.nv?' · non-veg':' · veg'):''}`).join('; ')}. ${c.b?'Order it from the Menu or Services tab.':'Once you\'re at the property, scan the QR to order.'}`;
+}
+const EXTRA_CONCEPTS=[
+['advance',/advance|token amount|deposit|pay (now|before|upfront|in advance)|how much (to )?pay (now|first)/],
+['paybal',/pay (the |my )?(balance|rest|remaining)|remaining (amount|balance)|balance (pay|kaise)|how (do i|to) pay the rest/],
+['owner_reviews',/bad review|negative review|reply to (a )?review|delete (a )?review|respond to review|reviews? reply/],
+['owner_qroff',/(switch|turn) off (qr|scan|cafe|caf|tab)|disable (qr|cafe|scan)|stop (qr|walk.?in|cafe)/],
+['dishq',/do you have|price of|how much (is|for) (a |the )?|is .{2,25} available|do you serve|have any|available\b/],
+['ask_host',/\blift\b|elevator|wheelchair|accessib|disab|honeymoon|anniversary|birthday|\bcake\b|decorat|cook (my|our) own|self.?cook|kitchen access|fridge|\btv\b|\bac\b|air.?condition|balcony|iron(ing)?\b|hair.?dryer|kettle|drinking water|mineral water|ro water|work desk|power socket|toiletries|soap|shampoo|first aid|cctv|security guard|locker/],
+['owner_extend',/extend|extra nights?|stay longer|more nights/],
+['owner_charge',/add (a )?(charge|taxi|extra)|charge for|extra bed|taxi charge|add (a )?fee/],
+['owner_menufix',/spelling|rename (a |the )?(dish|item)|edit (a |the )?(dish|item)|change (the )?(dish|item) name|delete (a |the )?(dish|item)|remove (a |the )?(dish|item)/],
+['owner_details',/change (my )?(property )?name|edit (property|details)|change (my )?(phone|address|gps|location|village)|update (my )?(details|address|phone)/],
+['owner_logout',/log ?out|sign ?out|lock (the |my )?desk|someone else.*(phone|device)|shared phone/],
+['thanks',/\bthanks?\b|thank you|\bthx\b|\bok bye\b|^bye\b|^ok\b|great|awesome|nice/],
+['bot',/robot|\bbot\b|human|real person|chatgpt|\bai\b|who made you|your name/],
+['trust',/safe to pay|fraud|scam|trust|genuine|legit|\breal\b|fake|verified (property|host)/],
+['contact',/contact|phone number|mobile number|host (number|phone)|call (the )?(host|owner)|talk to|speak to|support|customer care|complain/],
+['rooms',/best room|which room|cheapest|recommend.*room|for (a )?couple|how much.*(room|night|stay)|room (price|rate|tariff|type)|price (per|for|of).*(night|room|people|person)|per night|tariff|how many (people|persons|guests)|can stay|\bsleeps?\b|capacity|family room|\bbeds?\b|\bdorm/],
+['availability',/availab.*(date|dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|\d)|vacan|rooms? (free|available)|fully booked|sold out/],
+['kids',/\bkids?\b|child|children|baby|infant|toddler|extra bed|family friendly|good for (kids|families)/],
+['diet',/allerg|jain|vegan|gluten|no onion|no garlic|less spic|not spic|spicy|diabet|sugar.?free|lactose/],
+['vegmenu',/\bveg\b|vegetarian|non.?veg|\begg\b|meat|chicken|fish|seafood/],
+['rules',/alcohol|drink(ing)? allowed|beer|smok|cigarette|party|music|loud|noise|quiet hours|curfew|visitors?|visit me|friends (visit|come)|guest(s)? allowed|unmarried|\bid\b|id proof|aadhaa?r|house rules/],
+['nearby',/nearby|near by|around (here|there)|things to do|what to do|attraction|sightseeing|places to visit|visit near|trek(s|king)?\b|\batm\b|pharmacy|chemist|medical store|market|shops?\b|restaurant/],
+['weather',/weather|cold|\bhot\b(?! water)|temperature|snow|\brain|monsoon|best time|season|when to visit|what to pack|pack|clothes|jacket/],
+['extend',/extend|stay longer|extra night|one more night|another night|add (a )?night/],
+['changeroom',/change (my )?room|another room|switch room|upgrade|room change/],
+['receipt',/receipt|invoice|\bgst\b|\btax(es)?\b|pdf|print (the )?bill|proof of payment/],
+['split',/split|divide|share the bill|per person|per room|room.?wise|separate bills?/],
+['hidden',/hidden|service charge|extra fee|surprise|convenience fee|platform fee/],
+['offline',/no internet|offline|network (is )?down|no signal|net (nahi|not) (chal|work)|internet (is )?not working/],
+['myorders',/my order|order status|where is my (food|order|tea)|not (arrived|come|delivered)|taking (so )?long|late order|kitna time|how long.*(food|order)/],
+['cancelorder',/cancel (my |an |the )?order|change (my |the )?order|remove (an )?item|wrong (item|order)/],
+['address',/address|where is (it|this|the property)|\bwhere\b.*(place|jagah|property|located)|\bjagah\b|location|which (place|village|area)|airport|railway|station|bus stand|distance|how far|km\b/],
+['owner_rooms',/add (a |new )?room|edit room|room (type|price|rate|tariff)|change (room )?(tariff|rate|price per night)|weekend pric|season(al)? pric|dynamic pric/],
+['owner_staff',/staff|employee|manager|helper|team|multiple (people|phones|devices)|share access|give access/],
+['owner_cancel',/delete (a )?booking|remove (a )?booking|cancel (a )?booking|no.?show|didn.?t (show|come|turn up)/],
+['owner_refund',/refund|return (the )?(advance|money)|pay back/],
+['owner_export',/export|report|excel|download|monthly|accounts|account(ing)?\b|statement|history/],
+['owner_multi',/another property|second property|multiple properties|more than one property|two properties/],
+['owner_link',/share (my )?(property|page|link)|my (property )?link|website|instagram|promote my page/],
+['owner_rules',/house rules|house info|nearby places field|add rules|check.?in time|check.?out time|change (house|timing|meal)|policy|edit (house|policy)/],
+['owner_stock',/finished|out of stock|sold out|not available today|khatam/],
+['owner_cancelorder',/cancel (an |the )?order|reject (an )?order/]
+];
+const KB2={
+ thanks:c=>`You're welcome! Anything else about ${c.p?c.p.name:'your stay'}? I'm here whenever you need me.`,
+ bot:c=>`I'm Tara, ${BRAND}'s AI assistant. I answer from the property's own details and ${BRAND}'s help notes. For anything I can't answer, the host is the best person to ask${c.p?.phone?' ('+c.p.phone+')':''}.`,
+ trust:c=>c.p?.demo?`${c.p.name} is a sample listing — a fictional property created to show how ${BRAND} works, so don't send real money to it. For real properties: you pay the host directly by UPI after they confirm, every payment shows on your bill only once the host marks it received, and reviews come only from guests who actually stayed.`:`On ${BRAND} you pay the host directly — ${BRAND} never holds your money. Check the property's GPS pin, photos and verified reviews, call the host if unsure, and only pay the UPI ID shown on its ${BRAND} page. Every payment shows on your bill once the host confirms it.`,
+ contact:c=>c.p?(c.p.phone?`You can call ${c.p.name} on ${c.p.phone}. For orders and bills, everything you see in the app is shared with them live.`:`${c.p.name} hasn't added a phone number yet. At the property, ask the staff; for bookings, send a request and they'll get back to you.${c.p.demo?' (This is a sample listing.)':''}`):`Open the property's page to see the host's phone number. ${BRAND}'s own support contact will appear here once we launch.`,
+ rooms:c=>needP(c,p=>`${p.name} rooms: ${(p.rooms||[]).map(r=>`${r.name} — ${rs(r.tariff)}/night, sleeps ${r.cap}`).join('; ')}.${advPct(p)?` A ${advPct(p)}% advance confirms the booking; the rest is paid at the property.`:' No advance — pay at the property.'}${p.sampleRooms?' (Sample prices.)':''}`),
+ availability:c=>needP(c,p=>`${BRAND} doesn't block calendars yet — pick your dates and rooms in "Book a stay" and send a request. ${p.name} confirms availability, usually quickly, and you pay nothing until they confirm.`),
+ kids:c=>needP(c,p=>`${p.name} has ${(p.rooms||[]).map(r=>`${r.name} (sleeps ${r.cap})`).join(', ')}. For an extra bed or a cot, mention it in the booking note — the host will confirm and any charge appears on your bill.`),
+ diet:c=>`Add a note when you place the order (for example "Jain — no onion or garlic" or "nut allergy"). The note goes to the kitchen with your order. For a serious allergy, please also tell the staff in person.`,
+ vegmenu:c=>needP(c,p=>{const m=menuOf(p).filter(x=>!isOff(p,x));const v=m.filter(x=>!x.nv),n=m.filter(x=>x.nv);return `${p.name} has ${v.length} veg dish${v.length===1?'':'es'}${v.length?` (e.g. ${v.slice(0,4).map(x=>x.name).join(', ')})`:''} and ${n.length} non-veg/egg dish${n.length===1?'':'es'}${n.length?` (e.g. ${n.slice(0,3).map(x=>x.name).join(', ')})`:''}. The green dot means veg, red means non-veg.`}),
+ rules:c=>needP(c,p=>po(p,'rules')?`${p.name} house rules: ${dot(po(p,'rules'))}`:`${p.name} hasn't listed house rules yet — ask the host${p.phone?' ('+p.phone+')':''}. Most stays ask for ID at check-in and quiet after 10 pm.`),
+ nearby:c=>needP(c,p=>po(p,'nearby')?`Near ${p.name}: ${dot(po(p,'nearby'))} The host can suggest more.`:`${p.name} hasn't added nearby places yet — the host is your best guide.`),
+ weather:c=>needP(c,p=>{const sc=p.scene;const w=sc==='beach'?'Goa is warm all year. November to March is the dry peak season; June to September brings heavy monsoon rain and rough seas.':sc==='hills'?'Kodaikanal is cool all year — carry a light jacket. Evenings are chilly, and mist and rain are common in the monsoon months.':'Nights are cold in the mountains most of the year, and higher villages get snow in winter. July to September is monsoon, when roads can be affected by landslides. Pack warm layers and good shoes.';return `${w} Check a weather app for your exact dates.`}),
+ extend:c=>`Ask the host if your room is free for longer. If they agree, they'll update your stay and the extra nights appear on your bill — you'll see the change in the activity list.`,
+ changeroom:c=>`Ask the staff to move you. If the new room costs more, the host adds the difference to your bill, and it shows in the activity list with the time.`,
+ receipt:c=>`Your Bill tab is a full itemised receipt — rooms, every order with its time, extras, payments (with UPI references) and the balance. The host can also send it on WhatsApp. For a GST tax invoice, ask the host; ${BRAND} doesn't issue tax invoices.`,
+ split:c=>`The bill shows each room's total separately, so groups can split by room. Splitting per person isn't automatic yet — use the room totals and the itemised list.`,
+ hidden:c=>`No hidden charges: ${BRAND} adds no booking or convenience fee. Every charge — rooms, food, services, extras like taxi fares — appears on your bill with its time and who added it. Taxes, if the property charges them, must also appear as a visible line.`,
+ offline:c=>c.role==='owner'?`${BRAND} needs internet to sync orders. If the connection drops, note orders on paper and add them later from the guest's view, or add them as charges on the bill — everything still ends up on one bill.`:`${BRAND} needs internet to send orders. If the network is down, order with the staff directly — they can add it to your bill so everything stays in one place.`,
+ myorders:c=>{if(c.b){const os=bOrders(c.b.id).filter(o=>!['delivered','cancelled'].includes(o.status));return os.length?`Your open orders: ${os.map(o=>`#${o.id} (${o.lines.map(l=>l.qty+' × '+l.name).join(', ')}) — ${LBL[o.status]}`).join('; ')}. If something is taking too long, ask the staff — they see the same list.`:`You have no open orders — everything you ordered has been delivered or cancelled. See the Orders tab for the full list.`}return `Open your stay (My trips) and tap Orders — each order shows its live status: Awaiting → Accepted → Preparing → Ready → Delivered.`},
+ cancelorder:c=>c.role==='owner'?KB2.owner_cancelorder(c):`Ask the staff to cancel or change it. When they cancel an order, you'll see it struck through on your bill with their reason, and it isn't charged.`,
+ address:c=>needP(c,p=>`${p.name} is in ${p.village}${DST(p.dest)?', '+DST(p.dest).state:''}. GPS: ${num(p.lat).toFixed(4)}, ${num(p.lng).toFixed(4)}${p.gpsOk?'':' (approximate)'}. ${dot(po(p,'reach',''))} Tap "Get directions" on its page for the route and distance from where you are.`),
+ owner_rooms:c=>`Property tab → Room types: one line per room type as "name, guests, price per night" (for example "Family room, 4, 4000"), then Save. Change prices any time, for weekends or the season — past bookings keep the price they were booked at.`,
+ owner_staff:c=>`Your staff can use the Property desk on their own phones with your property PIN. Share it only with people you trust, and change the PIN (Property → Owner PIN) when someone leaves. Separate staff logins are planned for the live version.`,
+ owner_cancel:c=>`For a new request, tap Decline. For a confirmed booking that's cancelled or a no-show, add any charge your cancellation policy allows (or refund the advance), then Finalise & check out. Everything is logged so the guest sees what happened.`,
+ owner_refund:c=>`Send the refund from your UPI or bank app — ${BRAND} never holds the money. Then record it on the guest's bill as a discount with a clear note (for example "Advance refund ₹1,000"), so both sides see it in the activity list.`,
+ owner_export:c=>`Each bill can be copied as text (Copy bill for WhatsApp), and the activity list shows every action. A monthly report and Excel export are planned for the live version.`,
+ owner_multi:c=>`Use List your property again for each extra property — each gets its own PIN. Switch between them with the property picker at the top of the desk.`,
+ owner_link:c=>`Open the Property tab → "Copy page link" (or open your public page and copy the address). Share it on WhatsApp, Instagram or Google Business — guests can see your photos, GPS, house info and book directly.`,
+ owner_rules:c=>`Property tab → House info: check-in/out times, cancellation, payment, meals, Wi-Fi, power, hot water, pets, parking, getting there, house rules and nearby places. Guests see it on your page, and I use it to answer their questions.`,
+ owner_stock:c=>`Menu tab → tap Available next to the item to switch it off. Guests see "Not available" until you switch it back on.`,
+ owner_cancelorder:c=>`Orders tab → Cancel on the order, and give a reason. The guest sees the reason, and the order is struck off their bill.`
+};
+const COMBINE=new Set(['checkin','wifi','power','hotwater','pets','parking','reach','address','food','cancel','pay','rules','nearby','weather','rooms','kids','services']);
+
+function concepts(q){q=normQ(q);return [...CONCEPTS,...EXTRA_CONCEPTS].filter(([,re])=>re.test(q)).map(([c])=>c)}
 function diyaCtx(){
   const r=route();const role=isOwnerRoute(r)?'owner':'guest';let p=null,b=null;
   if(S.diyaP)p=PR(S.diyaP);
@@ -1254,14 +1350,32 @@ const KB={
  menu_edit:c=>`Menu tab: "Add a dish" for new items; type a new price next to any item; tap Available to switch it off when it runs out. Past orders keep the price charged at the time.`,
  checkout_bill:c=>`Bookings → Bill: record payments (UPI/cash/card), add charges like a taxi fare or a discount, then "Finalise & check out". "Copy bill for WhatsApp" gives you a ready-to-send bill.`,
  eod:c=>KB.whatsapp({...c,role:'owner'}),
- pin:c=>c.role==='owner'?`Owner → pick your property → enter your PIN. Change it under Property → Owner PIN. (Sample properties use 1234.)`:`Guests don't need a password — just your name and phone number.`,
+ pin:c=>c.role==='owner'?`Owner → pick your property → enter your PIN. Change it under Property → Owner PIN. Forgot it? In this demo the sample properties use 1234; in the live version you'll reset it with your registered phone number.`:`Guests don't need a password — just your name and phone number.`,
  legal:c=>`Most states — for example Himachal Pradesh and Goa — ask homestays to register with the state tourism department, and some need police verification of guests. Check your state's homestay rules; ${BRAND} doesn't handle registration for you.`,
  more_bookings:c=>`Add bright photos of every room and the view, fill in House info, set fair prices, confirm requests quickly, and ask happy guests to review. Share your ${BRAND} page link on WhatsApp and Instagram.`,
  stats:c=>{if(c.role!=='owner'||!c.p)return null;const os=Object.values(S.orders).filter(o=>o.pid===c.p.id&&o.status!=='cancelled'&&iso(new Date(o.at))===todayISO());const bs=Object.values(S.bookings).filter(b=>b.pid===c.p.id);return `Today at ${c.p.name}: ${os.length} order${os.length===1?'':'s'} worth ${rs(os.reduce((a,o)=>a+oTotal(o),0))}, ${Object.values(S.orders).filter(o=>o.pid===c.p.id&&o.status==='new').length} waiting to be accepted, ${bs.filter(b=>b.status==='requested').length} booking request(s), and ${activeFor(c.p.id).length} group(s) staying.`}
 };
-const ORDER_G=['dispute','bill','phonebook','cafe','checkin','cancel','pay','food','order','whatsapp','book','app','qr','wifi','power','hotwater','pets','parking','reach','services','group','privacy','review','safety','what'];
-const ORDER_O=['stats','fee','payout','list','phonebook','photos','owner_orders','menu_edit','checkout_bill','eod','whatsapp','dispute','qr','pin','legal','more_bookings','review','cafe','group','bill','pay','what'];
-function kbAnswer(q,c){const cs=concepts(q);if(!cs.length)return null;const order=c.role==='owner'?ORDER_O:ORDER_G;const pick=order.find(k=>cs.includes(k));if(!pick)return null;const f=KB[pick];const a=f?f(c):null;return a}
+Object.assign(KB,KB2,{
+ ask_host:c=>needP(c,p=>`That isn't in ${p.name}'s listing details, so I don't want to guess. ${p.phone?`Ask the host on ${p.phone}`:'Ask the host'} — or add it as a note when you request the booking, and they'll confirm before you pay anything.`),
+ owner_extend:c=>`Open the guest's Bill → "Add charge or discount" and add the extra nights as a line (for example "1 extra night — Family room ₹4,000"). If the checkout date changes, mention it in the line so it's clear in the activity list.`,
+ owner_charge:c=>`Open the guest's Bill → "Add charge or discount", type what it's for (for example "Extra bed, 2 nights" or "Taxi to Solang") and the amount. The guest sees it on their bill with the time you added it.`,
+ owner_menufix:c=>`In the Menu tab you can change prices and switch items off. To fix a name, add the dish again with the right spelling and switch the old one off — renaming and deleting dishes is coming in the live version.`,
+ owner_details:c=>`Property tab → Details & GPS: change the name, type, phone, area, description, GPS and room types, then tap Save details. Guests see the changes straight away.`,
+ owner_logout:c=>`Property tab → "Lock desk on this phone" at the bottom. Anyone using this phone will then need your PIN again. Change the PIN if you think someone else knows it.`,
+ advance:c=>KB.pay(c),
+ paybal:c=>{if(c.b){const t=totals(c.b.id);return `Your balance is ${rs(t.bal)}${t.pending?` (plus ${rs(t.pending)} already sent and waiting for the host to check)`:''}. Open the Bill tab → "Pay your balance" to pay by UPI straight to the host and enter the reference number — or pay at the desk in cash or by card.`}return `Open your stay and tap Bill → "Pay your balance". You pay by UPI straight to the host and enter the reference number; the host marks it received and it shows on both bills. Cash or card at the desk works too.`},
+ owner_reviews:c=>`Reviews can't be deleted — that's what keeps them trusted. If a review points to a real problem, fix it and invite the guest back; most guests notice. Replying to reviews is planned for the live version.`,
+ owner_qroff:c=>`Property tab → QR ordering: untick "Guests can open a room tab by scanning" and/or "Café visitors can order by scanning", then Save. Guests with bookings can still pick their name and order.`,
+ dishq:c=>needP(c,p=>{const cats=[...new Set(menuOf(p).map(m=>m.cat))];return `I couldn't find that on ${p.name}'s menu. They serve ${cats.join(', ').toLowerCase()} — ${menuOf(p).slice(0,5).map(m=>m.name).join(', ')} and more. Ask the kitchen; they may make it on request.`})
+});
+const ORDER_G=['thanks','ask_host','trust','cancelorder','myorders','paybal','advance','dispute','offline','hidden','receipt','split','extend','changeroom','contact','bot','diet','kids','availability','rules','cancel','nearby','weather','address','vegmenu','rooms','bill','phonebook','cafe','checkin','cancel','pay','food','order','whatsapp','book','app','qr','wifi','power','hotwater','pets','parking','reach','services','group','privacy','review','safety','what','dishq'];
+const ORDER_O=['thanks','owner_logout','owner_menufix','owner_details','owner_extend','owner_charge','owner_reviews','owner_qroff','owner_cancelorder','owner_stock','owner_refund','owner_cancel','owner_staff','owner_multi','owner_export','owner_link','owner_rules','owner_rooms','offline','bot','stats','fee','payout','list','phonebook','photos','owner_orders','menu_edit','checkout_bill','eod','whatsapp','dispute','qr','pin','legal','more_bookings','review','cafe','group','bill','pay','what'];
+function kbAnswer(q,c){const cs=concepts(q);const order=c.role==='owner'?ORDER_O:ORDER_G;const picks=order.filter(k=>cs.includes(k));
+  const nq=normQ(q);
+  if(c.role!=='owner'&&!picks.some(k=>!['food','vegmenu','order','services','dishq','availability'].includes(k))){const d=dishAnswer(nq,c);if(d)return d}
+  if(!picks.length)return null;
+  const out=[];for(const k of picks){const a=KB[k]?.(c);if(!a)continue;if(!out.length){out.push(a);if(!COMBINE.has(k))break}else if(COMBINE.has(k)&&!out.includes(a)){out.push(a);break}}
+  return out.join('\n\n')||null}
 function suggestions(c){
   if(c.role==='owner')return ['How many orders today?','How do guests pay the advance?','How do I add a phone booking?','What does Atithi cost?','How do I settle a bill?'];
   if(c.b)return ['What is my bill so far?','How do I order food?','I see a charge I didn\'t order','Send my summary on WhatsApp'];
@@ -1292,7 +1406,7 @@ ${kbDigest(c)}`;
       msg.text=(res&&res.text)||msg.text||local||'Sorry, I could not answer that.';msg.busy=false;drawChat();return;
     }catch(e){if(e&&e.code==='not_granted')sampleFn=null}
   }
-  msg.busy=false;msg.text=local||`I'm not sure about that one. ${c.p?.phone?`The host can help: ${c.p.phone}.`:''} Try one of the questions below, or ask about check-in, food, payments, your bill or getting there.`;drawChat();
+  msg.busy=false;msg.text=local||(c.role==='owner'?`I don't have an answer for that yet. Try asking about bookings, orders, bills, payments, the menu, photos, the QR code or your PIN — or pick a question below.`:`I don't know that one yet${c.p?` for ${c.p.name}`:''}. ${c.p?.phone?`The host can help on ${c.p.phone}. `:''}You can ask me about check-in, rooms and prices, food and the menu, Wi-Fi, power, hot water, pets, parking, getting there, payments, your bill or nearby places.`);drawChat();
 }
 function drawChat(){
   const box=$('#dyMsgs');if(!box)return;const c=diyaCtx();
@@ -1322,6 +1436,7 @@ document.addEventListener('click',async e=>{
   else if(a==='zoom'){const p=PR(r.slice(2));const m=(p?.media||[]).find(x=>x.id===k);if(!m)return;$('#dlgBody').innerHTML=`<img src="${esc(msrc(m))}" alt="" style="width:100%;border-radius:14px;display:block">${m.caption?`<p>${esc(m.caption)}</p>`:''}<button class="btn" style="margin-top:10px;width:100%" data-act="close">Close</button>`;$('#dlg').showModal()}
   else if(a==='rq+'||a==='rq-'){e.preventDefault();const pid=r.slice(2),bk=S.bk[pid];bk.in=$('#bIn').value;bk.out=$('#bOut').value;bk.guests=$('#bG').value;bk.name=$('#bName').value;bk.phone=$('#bPh').value;bk.q[id]=Math.max(0,num(bk.q[id])+(a==='rq+'?1:-1));render()}
   else if(a==='claim'){S.claim=id}
+  else if(a==='lockdesk'){const m=LS.get('gh-own',{});delete m[S.pid];LS.set('gh-own',m);toast('Desk locked on this phone');location.hash='owner'}
   else if(a==='paysim'||a==='paydone'){const b=S.bookings[id];if(!b)return;const amt=num(el.dataset.amt);let ref;
     if(a==='paydone'){ref=($('#utr')?.value||'').replace(/\s/g,'');if(!/^[A-Za-z0-9]{6,22}$/.test(ref))return toast('Enter the UPI reference / UTR number from your UPI app')}else ref='DEMO'+Math.random().toString().slice(2,8);
     const pay={id:uid('P'),amt,mode:'UPI',ref,at:Date.now(),by:'guest',status:'pending',kind:k};

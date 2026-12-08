@@ -26,7 +26,8 @@
 - End-of-day WhatsApp summaries, a printable QR card, house info, and the Google rating link
 
 **Tara, the assistant (guest and owner)**
-- Built-in answers to the most common questions (check-in, cancellation, payment, food, Wi-Fi, power, hot water, pets, parking, directions, bills, disputes, fees, phone bookings, QR, photos, legal registration and more)
+- Built-in answers that work offline: 70+ topics for guests and owners, including check-in, rooms and prices, advance and payments, cancellation and refunds, food and any dish on the menu (with price), diet notes, Wi-Fi, power, hot water, pets, parking, directions, house rules, nearby places, weather, the guest's live bill and order status, disputes, receipts, extending a stay, and owner tasks (bookings, orders, bills, payments, menu, rooms, staff, photos, QR, PIN, reviews, legal)
+- Understands Hinglish ("garam pani milega", "advance kitna") and common typos; answers two questions at once; says honestly when something isn't in the listing instead of guessing
 - Knows the context: the property being viewed, the guest's own bill, and the owner's numbers for today
 - When opened inside Claude, also uses Claude for free-form questions (Hindi, Hinglish or English)
 
@@ -38,6 +39,7 @@ assets/logo/             logo: static, animated, app icon, previews
 tools/make_logo.py       generates the static logo SVGs (fontTools)
 tools/make_animated_logo.py  generates the animated (day/night, seasons) logo
 tools/e2e_test.py        end-to-end test (Playwright, sandboxed iframe)
+tools/tara_qa_test.py    Tara question bank (218 questions incl. Hinglish & typos)
 ```
 
 ## Run locally
