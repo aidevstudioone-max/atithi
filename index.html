@@ -21,9 +21,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 h1,h2,h3{font-family:"Baloo 2",Figtree,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--brk)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
+.wrap{max-width:none;margin:0 auto;padding:0 clamp(14px,3vw,56px)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.muted{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.aw-cloud{animation:awc 34s linear infinite}.aw-cloud.slow{animation-duration:52s}
+@keyframes awc{from{transform:translateX(-60px)}to{transform:translateX(380px)}}
+.aw-sun{transform-box:fill-box;transform-origin:center;animation:aws 5s ease-in-out infinite alternate}
+@keyframes aws{from{transform:translateY(0) scale(1)}to{transform:translateY(5px) scale(1.06)}}
+.aw-wave{animation:aww 4.5s ease-in-out infinite alternate}.aw-wave.b{animation-duration:3.2s;animation-direction:alternate-reverse}
+@keyframes aww{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.aw-palm{transform-box:fill-box;transform-origin:50% 100%;animation:awp 3.6s ease-in-out infinite alternate}
+@keyframes awp{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.aw-mist{animation:awm 12s ease-in-out infinite alternate}.aw-mist.b{animation-duration:17s;animation-direction:alternate-reverse}
+@keyframes awm{from{transform:translateX(-30px);opacity:.25}to{transform:translateX(30px);opacity:.6}}
+.aw-bird{animation:awb 22s linear infinite}
+@keyframes awb{0%{transform:translate(-50px,60px)}100%{transform:translate(370px,20px)}}
+.aw-tree{transform-box:fill-box;transform-origin:50% 100%;animation:awt 3s ease-in-out infinite alternate}
+@keyframes awt{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+.aw-glow{animation:awg 2.4s ease-in-out infinite alternate}@keyframes awg{from{opacity:.4}to{opacity:1}}
 .a-sun,.a-moon{transform-box:view-box;transform-origin:60px 98px}
 .a-sun{animation:a-sun 20s linear infinite}
 .a-moon{transform:rotate(-118deg);animation:a-moon 20s linear infinite}
@@ -72,11 +87,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.tbar{display:flex;align-items:center;gap:12px;min-height:64px}
+.tbar{display:flex;align-items:center;gap:12px;min-height:78px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand svg{width:38px;height:38px;flex:none;transition:transform .5s var(--ease)}.brand:hover svg{transform:rotate(-6deg) scale(1.06)}
-.brand b{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1}
-.brand small{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:-2px}
+.brand svg{width:56px;height:56px;flex:none;transition:transform .5s var(--ease)}.brand:hover svg{transform:rotate(-6deg) scale(1.06)}
+.brand b{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:36px;letter-spacing:-.02em;line-height:1}
+.brand small{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:-2px}
 .seg{margin-left:auto;display:flex;background:var(--soft);border-radius:999px;padding:4px;position:relative}
 .seg a{position:relative;z-index:1;padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;transition:color .3s}
 .seg a[aria-current=page]{color:#fff}
@@ -88,7 +103,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 .tabs select{margin-left:auto;align-self:center;flex:none;max-width:240px;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px}
 .bnav{display:none}
 @media(max-width:760px){
- .tbar{min-height:58px}.brand b{font-size:25px}.brand svg{width:34px;height:34px}.brand small{display:none}.seg a{padding:7px 12px;font-size:14px}
+ .tbar{min-height:64px}.brand b{font-size:30px}.brand svg{width:46px;height:46px}.brand small{display:none}.seg a{padding:7px 12px;font-size:14px}
  .tabs a{display:none}.tabs{padding-bottom:8px}.tabs select{margin:0;max-width:none;width:100%}
  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);text-decoration:none;color:var(--mute);font-size:11.5px;font-weight:700;position:relative;transition:color .25s}
@@ -109,7 +124,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 <nav class="bnav" id="bnav" aria-label="Sections"></nav>
 
 <style>
-#app{padding-top:20px;padding-bottom:110px;min-height:70vh}
+#app{padding-top:20px;padding-bottom:150px;min-height:70vh}
+body:has(.cartbar) #app{padding-bottom:230px}
+html{scroll-padding-bottom:180px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--new) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
@@ -228,6 +245,7 @@ dialog::backdrop{background:rgba(5,25,28,.5);backdrop-filter:blur(3px)}
 /* destinations */
 .dests{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}.dests::-webkit-scrollbar{display:none}
 .dcard{flex:0 0 150px;scroll-snap-align:start;text-align:left;border:2px solid transparent;background:var(--card);border-radius:18px;padding:0 0 10px;overflow:hidden;color:var(--ink);box-shadow:0 1px 0 var(--line);transition:transform .25s var(--ease),border-color .2s}
+@media(min-width:900px){.dests{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}.dcard{flex:none}.dcard .dart{height:110px}}
 .dcard:hover{transform:translateY(-3px)}.dcard[aria-pressed=true]{border-color:var(--ac)}
 .dcard .dart{display:block;height:90px;overflow:hidden}.dcard .dart svg{width:100%;height:100%;display:block}
 .dcard b{display:block;padding:8px 12px 0;font-size:16px}.dcard small{display:block;padding:0 12px;color:var(--mute);font-size:12.5px}
@@ -512,23 +530,32 @@ async function storeFile(f){
 }
 function artSvg(seed,label,scene){
   const h=hash(seed),g='a'+h.toString(36)+(scene||'m');const o1=20+h%30,o2=50+(h>>3)%30,o3=(h>>5)%40;
-  const lab=`role="img" aria-label="${esc(label||'Illustration')}"`;
+  const lab=`role="img" aria-label="${esc(label||'Illustration')}"`;const dl=-(h%20);
+  const clouds=(y,op)=>`<g class="aw-cloud" style="animation-delay:${dl}s"><ellipse cx="0" cy="${y}" rx="26" ry="8" fill="#fff" opacity="${op}"/><ellipse cx="16" cy="${y-5}" rx="16" ry="7" fill="#fff" opacity="${op}"/></g><g class="aw-cloud slow" style="animation-delay:${dl-11}s"><ellipse cx="0" cy="${y+18}" rx="20" ry="6" fill="#fff" opacity="${op*.8}"/></g>`;
+  const birds=`<g class="aw-bird" style="animation-delay:${dl/2}s"><path d="M0 0 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#33494a" stroke-width="1.6" stroke-linecap="round"/><path d="M26 8 q4 -4 8 0 q4 -4 8 0" fill="none" stroke="#33494a" stroke-width="1.4" stroke-linecap="round"/></g>`;
   if(scene==='beach'){const sk=[['#8fd3e8','#fde9cf'],['#f7b38f','#fde3c3'],['#9cc9f0','#e9f5fb']][h%3];
     return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" ${lab}><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${g})"/>
-    <circle cx="${200+o3}" cy="${70+o1/2}" r="20" fill="#f26b4f" opacity=".9"/><path d="M0 112 L320 108 L320 150 L0 150Z" fill="#2aa5c2"/><path d="M0 118 C40 112 80 124 120 118 S200 112 240 118 S300 124 320 118 L320 150 L0 150Z" fill="#5cc8d6"/>
+    ${clouds(34,.85)}<circle class="aw-sun" cx="${200+o3}" cy="${70+o1/2}" r="20" fill="#f26b4f" opacity=".9"/>${birds}
+    <path d="M-40 112 L360 108 L360 150 L-40 150Z" fill="#2aa5c2"/>
+    <path class="aw-wave" d="M-40 118 C0 112 40 124 80 118 S160 112 200 118 S280 124 320 118 S360 112 380 118 L380 150 L-40 150Z" fill="#5cc8d6"/>
+    <path class="aw-wave b" d="M-40 128 C0 123 40 133 80 128 S160 123 200 128 S280 133 320 128 S360 123 380 128" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
     <path d="M0 150 C80 136 200 140 320 146 L320 200 L0 200Z" fill="#f1d7a7"/><path d="M0 162 C90 150 220 156 320 160 L320 200 L0 200Z" fill="#e8c78d"/>
-    <g transform="translate(${40+o1} 0)"><path d="M18 176 C16 140 20 112 30 92" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 92 C14 86 4 92 -2 100 M30 92 C22 76 8 72 0 74 M30 92 C38 76 54 74 62 80 M30 92 C46 88 58 96 62 106 M30 92 C30 78 36 66 44 62" stroke="#1f7a4f" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-    <rect x="${220-o3/2}" y="138" width="44" height="26" fill="#b5835a"/><path d="M${214-o3/2} 140 L${242-o3/2} 120 L${270-o3/2} 140Z" fill="#8a5a36"/><rect x="${236-o3/2}" y="148" width="10" height="16" fill="#5c3a20"/></svg>`;}
+    <g transform="translate(${40+o1} 0)"><path d="M18 176 C16 140 20 112 30 92" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/><g class="aw-palm"><path d="M30 92 C14 86 4 92 -2 100 M30 92 C22 76 8 72 0 74 M30 92 C38 76 54 74 62 80 M30 92 C46 88 58 96 62 106 M30 92 C30 78 36 66 44 62" stroke="#1f7a4f" stroke-width="6" fill="none" stroke-linecap="round"/></g></g>
+    <rect x="${220-o3/2}" y="138" width="44" height="26" fill="#b5835a"/><path d="M${214-o3/2} 140 L${242-o3/2} 120 L${270-o3/2} 140Z" fill="#8a5a36"/><rect x="${236-o3/2}" y="148" width="10" height="16" fill="#5c3a20"/><rect class="aw-glow" x="${224-o3/2}" y="145" width="8" height="7" fill="#ffd37a"/></svg>`;}
   if(scene==='hills'){const sk=[['#cfe3df','#f4efe6'],['#d9d6ea','#f6f1ea'],['#c9e0ef','#f3f6f2']][h%3];
     return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" ${lab}><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${g})"/>
-    <circle cx="${230+o3}" cy="52" r="16" fill="#f26b4f" opacity=".75"/><path d="M0 110 C60 70 120 80 170 100 S260 70 320 92 L320 200 L0 200Z" fill="#8fb89a"/>
-    <path d="M0 130 C70 104 140 120 200 128 S280 110 320 120 L320 200 L0 200Z" fill="#4f8f6a"/><ellipse cx="${150+o1}" cy="160" rx="70" ry="12" fill="#7cc0d2"/>
-    <path d="M0 176 C80 160 200 166 320 172 L320 200 L0 200Z" fill="#2f6e4f"/>${[30,56,262,290].map((x,i)=>`<path d="M${x+(h>>i)%12} 186 l9 -34 l9 34z" fill="#1f5a3e"/>`).join('')}
-    <path d="M0 96 C60 88 120 100 180 94 S280 90 320 96" stroke="#fff" stroke-width="10" opacity=".45" fill="none" stroke-linecap="round"/></svg>`;}
+    ${clouds(30,.8)}<circle class="aw-sun" cx="${230+o3}" cy="52" r="16" fill="#f26b4f" opacity=".75"/>${birds}
+    <path d="M0 110 C60 70 120 80 170 100 S260 70 320 92 L320 200 L0 200Z" fill="#8fb89a"/>
+    <path d="M0 130 C70 104 140 120 200 128 S280 110 320 120 L320 200 L0 200Z" fill="#4f8f6a"/><ellipse cx="${150+o1}" cy="160" rx="70" ry="12" fill="#7cc0d2"/><path class="aw-wave" d="M${110+o1} 160 h24 M${150+o1} 163 h30 M${125+o1} 166 h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+    <path d="M0 176 C80 160 200 166 320 172 L320 200 L0 200Z" fill="#2f6e4f"/>${[30,56,262,290].map((x,i)=>`<path class="aw-tree" style="animation-delay:${-i*.7}s" d="M${x+(h>>i)%12} 186 l9 -34 l9 34z" fill="#1f5a3e"/>`).join('')}
+    <path class="aw-mist" d="M-40 96 C20 88 80 100 140 94 S240 90 360 96" stroke="#fff" stroke-width="12" opacity=".5" fill="none" stroke-linecap="round"/>
+    <path class="aw-mist b" d="M-40 140 C40 134 120 146 200 140 S300 136 360 142" stroke="#fff" stroke-width="9" opacity=".35" fill="none" stroke-linecap="round"/></svg>`;}
   const skies=[['#9fd8dc','#eaf6f3'],['#f6c7b6','#fbe9de'],['#b7c8ef','#eef1fb'],['#bfe3c9','#f0f8f1']];const sk=skies[h%4];
-  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" ${lab}><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${g})"/><circle cx="${230+o3}" cy="${44+o1/3}" r="17" fill="#f26b4f" opacity=".85"/>
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" ${lab}><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${g})"/>
+  ${clouds(28,.85)}<circle class="aw-sun" cx="${230+o3}" cy="${44+o1/3}" r="17" fill="#f26b4f" opacity=".85"/>${birds}
   <path d="M0 140 L${70+o1} ${60+o3/2} L${130+o1} 120 L${190+o2} ${50+o1/2} L320 130 L320 200 L0 200Z" fill="#5f9a9a"/><path d="M${70+o1} ${60+o3/2} L${82+o1} ${80+o3/2} L${74+o1} ${76+o3/2} L${64+o1} 82Z M${190+o2} ${50+o1/2} L${204+o2} ${72+o1/2} L${194+o2} ${68+o1/2} L${183+o2} 74Z" fill="#fff" opacity=".9"/>
-  <path d="M0 170 L60 128 L120 158 L200 116 L260 150 L320 128 L320 200 L0 200Z" fill="#0d5c63"/>${[20,48,250,280].map((x,i)=>`<path d="M${x+(h>>i)%14} 200 l10 -30 l10 30z" fill="#0a474d"/>`).join('')}</svg>`;
+  <path class="aw-mist" d="M-40 118 C30 110 100 122 170 116 S280 110 360 118" stroke="#fff" stroke-width="8" opacity=".35" fill="none" stroke-linecap="round"/>
+  <path d="M0 170 L60 128 L120 158 L200 116 L260 150 L320 128 L320 200 L0 200Z" fill="#0d5c63"/>${[20,48,250,280].map((x,i)=>`<path class="aw-tree" style="animation-delay:${-i*.6}s" d="M${x+(h>>i)%14} 200 l10 -30 l10 30z" fill="#0a474d"/>`).join('')}</svg>`;
 }
 const cover=p=>{const m=(p.media||[]).find(x=>x.kind==='image'&&msrc(x));return m?`<img src="${esc(msrc(m))}" alt="${esc(p.name)}" loading="lazy">`:artSvg(p.id,p.name,p.scene)};
 
