@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="1024" height="1024"><title>Atithi app icon</title><rect width="120" height="120" rx="27" fill="#0b4a55"/><g transform="translate(9 9) scale(.85)"><defs><clipPath id="ca"><circle cx="60" cy="60" r="52"/></clipPath>
+<linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f1f1"/><stop offset="1" stop-color="#fff3e6"/></linearGradient>
+<linearGradient id="oa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8db0"/><stop offset="1" stop-color="#0d5c7a"/></linearGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0b4a55"/>
+<g clip-path="url(#ca)">
+<rect x="0" y="0" width="120" height="120" fill="url(#sa)"/>
+<circle cx="86" cy="36" r="10.5" fill="#f26b4f"/>
+<path d="M2 82 L32 44 L56 82Z" fill="#6aa7a9"/>
+<path d="M32 44 L39 53 L35.5 51.5 L32 55.5 L28.5 51.5 L25.5 53Z" fill="#fff"/>
+<path d="M30 86 L61 25 L94 86Z" fill="#0d5c63"/>
+<path d="M61 25 L71.5 45.5 L66 42.5 L61.5 48 L56.5 42.5 L50.6 45.5Z" fill="#fff"/>
+<path d="M0 74 C12 69 22 69 33 74 S54 79 66 74 S88 69 99 74 S114 78 120 75 L120 120 L0 120Z" fill="url(#oa)"/>
+<path d="M0 86 C12 81 22 81 33 86 S54 91 66 86 S88 81 99 86 S114 90 120 87 L120 120 L0 120Z" fill="#5cc8d6"/>
+<path d="M0 98 C12 93 22 93 33 98 S54 103 66 98 S88 93 99 98 S114 102 120 99 L120 120 L0 120Z" fill="#2aa5c2"/>
+<path d="M74 80 h14 M80 92 h10 M40 92 h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+</g></g></svg>

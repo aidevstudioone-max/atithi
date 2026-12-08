@@ -1,0 +1,71 @@
+<p align="center"><img src="assets/logo/Atithi-logo.svg" alt="Atithi" width="420"></p>
+
+<h3 align="center">No surprise bills. Only surprise views.</h3>
+
+**Atithi** is a mobile-first web app for small stays (homestays, camps, cottages, beach huts and cafés) in the hills and by the sea. Guests book directly, then order food and services by scanning the property's QR code. Every order lands on **one live, itemised bill** that the guest and the owner both see. There is no app to install, because everything runs in the phone's browser.
+
+> **Status: demo.** All ten listings are **fictional sample properties**. Data is saved in the browser (or in the Claude artifact store when opened inside Claude). See *Going live* below.
+
+## Features
+
+**For guests**
+- Explore stays by destination: Manali, Tosh, Waichin Valley, Kodaikanal and Goa
+- Property pages with a photo and video gallery, GPS and directions, house info, ratings, menu and booking
+- Scan the property QR, then either start a room tab (name, room number, WhatsApp; no booking needed) or a café tab (name, table)
+- Order food and services, with live status (Awaiting → Accepted → Preparing → Ready → Delivered)
+- One bill shared with the host: room charges, every order with its time and room, extras, payments, balance and a full activity log
+- WhatsApp day summary, My trips, and verified reviews after checkout
+
+**For owners**
+- Register a property: destination, setting, GPS (paste a Google Maps link), rooms, PIN
+- Orders desk, bookings (online, phone and walk-in), open QR and café tabs
+- Menu editor, prices, availability, and photo and video uploads
+- Bills: payments, charges, discounts, finalise, and copy as a WhatsApp message
+- End-of-day WhatsApp summaries, a printable QR card, house info, and the Google rating link
+
+**Diya, the assistant (guest and owner)**
+- Built-in answers to the most common questions (check-in, cancellation, payment, food, Wi-Fi, power, hot water, pets, parking, directions, bills, disputes, fees, phone bookings, QR, photos, legal registration and more)
+- Knows the context: the property being viewed, the guest's own bill, and the owner's numbers for today
+- When opened inside Claude, also uses Claude for free-form questions (Hindi, Hinglish or English)
+
+## Project layout
+
+```
+index.html               the whole app (HTML + CSS + JS, single file)
+assets/logo/             logo: static, animated, app icon, previews
+tools/make_logo.py       generates the static logo SVGs (fontTools)
+tools/make_animated_logo.py  generates the animated (day/night, seasons) logo
+tools/e2e_test.py        end-to-end test (Playwright, sandboxed iframe)
+```
+
+## Run locally
+
+Open `index.html` in any modern browser. To serve it:
+
+```bash
+python3 -m http.server 8080   # then open http://localhost:8080
+```
+
+Demo owner PIN for all sample properties: **1234**.
+
+## Test
+
+```bash
+pip install playwright pillow
+playwright install chromium
+python tools/e2e_test.py 390    # phone width
+python tools/e2e_test.py 1280   # desktop width
+```
+
+The test covers 44 checks: booking, owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Diya (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
+
+## Going live (to do)
+
+1. **Hosting and database.** Host `index.html` on a domain and move storage (properties, bookings, orders, reviews) to a backend such as Firebase, Supabase or Google Sheets with Apps Script.
+2. **Real owner logins** to replace the demo PIN, and keep guest phone numbers visible only to the property that holds the booking.
+3. **WhatsApp Business API** (for example Interakt, Gupshup or Twilio) for automatic end-of-day summaries.
+4. **AI service for Diya** outside Claude, for free-form answers. The built-in answers already work offline.
+5. **Google Places API** to sync Google ratings automatically. For now owners enter their rating by hand.
+
+---
+© Atithi. All rights reserved. Proprietary; not open source.
