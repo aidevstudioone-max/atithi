@@ -15,7 +15,7 @@ results=[]
 def ok(name,cond,info=''):
     results.append((name,bool(cond),info))
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':W,'height':H})
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome') if os.path.exists('/usr/bin/google-chrome') else p.chromium.launch();pg=b.new_page(viewport={'width':W,'height':H})
     errs=[];pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'ERR_FAILED' not in m.text else None);pg.on('pageerror',lambda e:errs.append(str(e)))
     def h(route):
         u=route.request.url
@@ -70,7 +70,7 @@ with sync_playwright() as p:
         ok('Owner: PIN 1234 opens desk',fr().evaluate('location.hash')=='#desk' and 'Property desk' in txt())
         go('bookings');ok('Owner: sees advance to verify','sent — verify on the bill' in txt())
         f.locator('a.btn.sm[href^="#bill-"]').first.click();pg.wait_for_timeout(400)
-        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(400)
+        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(400);fr().evaluate("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()")
         ok('Owner: advance marked received','Verified by host' in txt() and 'marked received' in txt())
         go('bookings');f.locator('[data-act=confirm]').first.click();f.locator('#cfR').fill('201, 202');f.locator('[data-act=confirmok]').click();pg.wait_for_timeout(400)
         ok('Owner: booking confirmed with rooms','Rooms 201, 202' in txt() or 'Room 201, Room 202' in txt())
@@ -115,7 +115,7 @@ with sync_playwright() as p:
         ok('EOD: WhatsApp link present',fr().locator('a[href^="https://wa.me/91"]').count()>=1)
         go('bookings');f.locator('a.btn.pri[href^="#bill-"]').first.click();pg.wait_for_timeout(300)
         f.locator('#xL').fill('Taxi to Solang');f.locator('#xA').fill('900');f.locator('#xF button.pri').click();pg.wait_for_timeout(300)
-        f.locator('#pMode').select_option('UPI');f.locator('#payF button.pri').click();pg.wait_for_timeout(300)
+        f.locator('#pMode').select_option('UPI');f.locator('#payF button.pri').click();pg.wait_for_timeout(300);fr().evaluate("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()")
         ok('Bill: charge + payment logged','Charge added: Taxi to Solang' in txt() and 'Payment recorded' in txt())
         f.locator('[data-act=final]').click();f.locator('[data-act=finalok]').click();pg.wait_for_timeout(300)
         ok('Bill: finalised','Bill finalised' in txt())
@@ -166,7 +166,7 @@ with sync_playwright() as p:
         f.locator('#utr').fill('412345678901');f.locator('[data-act=paydone]').click();pg.wait_for_timeout(400)
         ok('UPI: payment pending with ref','412345678901' in txt() and 'waiting for' in txt())
         go('bookings');f.locator('a.btn.sm[href^="#bill-"]').first.click();pg.wait_for_timeout(400)
-        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(300);ok('UPI: owner verifies','Verified by host' in txt())
+        f.locator('[data-act=payok]').first.click();pg.wait_for_timeout(300);fr().evaluate("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()");ok('UPI: owner verifies','Verified by host' in txt())
     step('register',s11)
     # 12 QR page renders card
     def s12():

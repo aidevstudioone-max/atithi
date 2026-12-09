@@ -21,7 +21,8 @@
 - Register a property: destination, setting, GPS (paste a Google Maps link), rooms, PIN
 - Orders desk, bookings (online, phone and walk-in), open QR and café tabs
 - Menu editor, prices, availability, and photo and video uploads
-- Payments: set the advance (0–100%) and UPI ID; verify or reject guest UPI payments; see payments to verify on the desk
+- Payments: set the advance as a % (0–100) or a fixed amount, plus UPI ID; change the advance for any one booking (e.g. ₹1,000 now, rest later); ask a staying guest for a part payment; verify or reject guest UPI payments; send a PDF receipt for every payment received (WhatsApp, share or download)
+- PDF bill: a detailed itemised bill (rooms, every order with quantity, rate and amount by day, extras, discount, payments, balance) to download or share to WhatsApp; the daily WhatsApp summary links to it
 - Bills: payments, charges, discounts, finalise, and copy as a WhatsApp message
 - End-of-day WhatsApp summaries, a printable QR card, house info, and the Google rating link
 
@@ -38,8 +39,9 @@ index.html               the whole app (HTML + CSS + JS, single file)
 assets/logo/             logo: static, animated, app icon, previews
 tools/make_logo.py       generates the static logo SVGs (fontTools)
 tools/make_animated_logo.py  generates the animated (day/night, seasons) logo
-tools/e2e_test.py        end-to-end test (Playwright, sandboxed iframe)
-tools/tara_qa_test.py    Tara question bank (218 questions incl. Hinglish & typos)
+tools/full_test.py       full A-to-Z test (264 checks; any width; normal page or sandboxed iframe)
+tools/e2e_test.py        quick end-to-end test (54 checks)
+tools/tara_qa_test.py    Tara question bank (227 questions incl. Hinglish & typos)
 ```
 
 ## Run locally
@@ -57,11 +59,15 @@ Demo owner PIN for all sample properties: **1234**.
 ```bash
 pip install playwright pillow
 playwright install chromium
-python tools/e2e_test.py 390    # phone width
-python tools/e2e_test.py 1280   # desktop width
+python tools/full_test.py 390          # phone, as a normal web page
+python tools/full_test.py 1366         # laptop
+python tools/full_test.py 390 frame    # inside a sandboxed iframe
+python tools/tara_qa_test.py           # Tara's question bank
 ```
 
-The test covers 54 checks: booking, advance payment (simulated and UPI with UTR, owner verification), owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Tara (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
+The full test (needs `pdftotext` from poppler for the PDF checks) has 264 checks: every screen at the chosen width (clean text, labelled inputs, named buttons, tap sizes, no sideways scrolling), all 10 sample properties, search and filters, booking with % and fixed advances, the host changing one booking's advance, part-payment requests, UPI payments with UTR, receipts and the PDF bill (opened and read back), orders, cancellations, room and café tabs, group check by phone digits, phone bookings, end-of-day WhatsApp, discounts, finalising and reopening, reviews, the menu editor, house info, Google rating, PIN change, photos, registration, data surviving a reload, and Tara. It was run at 360, 390, 768, 1024, 1366 and 1920 px and in the sandboxed iframe.
+
+The quick test covers 54 checks: booking, advance payment (simulated and UPI with UTR, owner verification), owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Tara (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
 
 ## Going live (to do)
 
