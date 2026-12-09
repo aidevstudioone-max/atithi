@@ -596,7 +596,7 @@ function shell(r){
     items=myProps().length?[['desk','Orders','orders',n],['bookings','Bookings','book',rq],['menu','Menu','menu'],['prop','Property','home'],['qr','QR code','qr']]:[['owner','Sign in','me'],['register','List property','home']];
     if(myProps().length&&r!=='register'&&r!=='owner')sel=`<select id="pPick" aria-label="Property">${myProps().map(p=>`<option value="${esc(p.id)}" ${p.id===S.pid?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="+">+ Add / sign in to another</option></select>`;
   }else items=[['explore','Explore','explore'],['scan','Scan','scan'],['trips','My trips','trips'],['me',S.me?'Profile':'Sign in','me']];
-  const curKey=r.startsWith('bill-')||r==='eod'?'bookings':r.startsWith('p-')?'explore':r.startsWith('scan')?'scan':r.startsWith('guest-')?'trips':r;
+  const curKey=r.startsWith('bill-')||r==='eod'?'bookings':r.startsWith('p-')?'explore':r.startsWith('scan')?'scan':r.startsWith('guest-')||r.startsWith('pdf-')?'trips':r;
   const link=([h,t,ic,c])=>`<a href="#${h}" ${curKey===h?'aria-current="page"':''}>${svgI(ic)}<span>${esc(t)}</span>${c?`<span class="cnt">${c}</span>`:''}</a>`;
   $('#tabs').innerHTML=items.map(link).join('')+sel;$('#bnav').innerHTML=items.map(link).join('');
   const pk=$('#pPick');if(pk)pk.onchange=()=>{if(pk.value==='+'){location.hash='owner';return}S.pid=pk.value;LS.set('gh-pid',S.pid);render()};
@@ -618,6 +618,7 @@ function render(){
   if(r==='trips')return renderTrips();
   if(r==='me')return renderMe();
   if(r.startsWith('p-'))return renderPropPage(r.slice(2));
+  if(r.startsWith('pdf-')){const bid=r.slice(4);if(!S.bookings[bid])return renderGuest(bid);try{history.replaceState(null,'','#guest-'+bid)}catch(e){}S.gTab='bill';renderGuest(bid);pdfAction(bid,'save');return}
   if(r.startsWith('guest-'))return renderGuest(r.slice(6));
   if(r.startsWith('scan-'))return renderScan(r.slice(5));
   return renderHome();
@@ -872,8 +873,162 @@ function daySummary(b,day){
   let s=`*${p.name}* — your orders for ${dfmt(day)}\n${b.guest&&b.guest!==b.name?b.guest+' · ':''}${b.name} · ${(b.rooms||[]).map(rl).join(', ')}\n\n`;
   os.forEach(o=>{s+=`${new Date(o.at).toLocaleTimeString('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit'})}\n`;o.lines.forEach(l=>s+=`  ${l.qty} x ${l.name} — ${rs(l.qty*l.price)}\n`)});
   if(!os.length)s+='No orders today.\n';
-  s+=`\n*Today: ${rs(dayT)}*\nTotal so far: ${rs(t.total)}${t.paid?`\nPaid: ${rs(t.paid)}`:''}\n*Balance: ${rs(t.bal)}*\n\nFull live bill: ${BASE()}#guest-${b.id}\n— sent via ${BRAND}`;
+  s+=`\n*Today: ${rs(dayT)}*\nTotal so far: ${rs(t.total)}${t.paid?`\nPaid: ${rs(t.paid)}`:''}\n*Balance: ${rs(t.bal)}*\n\nFull live bill: ${BASE()}#guest-${b.id}\nDetailed PDF bill: ${BASE()}#pdf-${b.id}\n— sent via ${BRAND}`;
   return {text:s,dayT,count:os.length};
+}
+/* ---------- PDF BILL: detailed, itemised, shareable to WhatsApp ---------- */
+// A small built-in PDF writer (A4, Helvetica, text, lines, filled boxes): no download needed, works offline.
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HBW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+class MiniPDF{
+  constructor(){this.k=72/25.4;this.H=297;this.pages=[[]];this.cur=0;this.fs=10;this.bold=false;this.tc='0 0 0';this.dc='0 0 0';this.fc='0 0 0'}
+  _c(r,g,b){return [r,g,b].map(v=>(v/255).toFixed(3)).join(' ')}
+  _o(s){this.pages[this.cur].push(s)}
+  _x(v){return (v*this.k).toFixed(2)}
+  _y(v){return ((this.H-v)*this.k).toFixed(2)}
+  setFont(f,st){this.bold=st==='bold'}
+  setFontSize(n){this.fs=n}
+  setTextColor(r,g,b){this.tc=this._c(r,g,b)}
+  setDrawColor(r,g,b){this.dc=this._c(r,g,b)}
+  setFillColor(r,g,b){this.fc=this._c(r,g,b)}
+  getTextWidth(s){const w=this.bold?HBW:HW;let t=0;for(const ch of String(s)){const c=ch.charCodeAt(0);t+=c>=32&&c<=255?w[c-32]:556}return t*this.fs/1000/this.k}
+  text(s,x,y,o){s=String(s);if(o&&o.align==='right')x-=this.getTextWidth(s);else if(o&&o.align==='center')x-=this.getTextWidth(s)/2;
+    const e=s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    this._o(`BT /${this.bold?'F2':'F1'} ${this.fs} Tf ${this.tc} rg ${this._x(x)} ${this._y(y)} Td (${e}) Tj ET`)}
+  rect(x,y,w,h){this._o(`${this.fc} rg ${this._x(x)} ${this._y(y+h)} ${(w*this.k).toFixed(2)} ${(h*this.k).toFixed(2)} re f`)}
+  roundedRect(x,y,w,h,r){const q=0.5523*r,P=(a,b)=>this._x(a)+' '+this._y(b);
+    this._o(`${this.fc} rg ${P(x+r,y)} m ${P(x+w-r,y)} l ${P(x+w-r+q,y)} ${P(x+w,y+r-q)} ${P(x+w,y+r)} c ${P(x+w,y+h-r)} l ${P(x+w,y+h-r+q)} ${P(x+w-r+q,y+h)} ${P(x+w-r,y+h)} c ${P(x+r,y+h)} l ${P(x+r-q,y+h)} ${P(x,y+h-r+q)} ${P(x,y+h-r)} c ${P(x,y+r)} l ${P(x,y+r-q)} ${P(x+r-q,y)} ${P(x+r,y)} c h f`)}
+  line(x1,y1,x2,y2){this._o(`${this.dc} RG 0.6 w ${this._x(x1)} ${this._y(y1)} m ${this._x(x2)} ${this._y(y2)} l S`)}
+  splitTextToSize(s,w){const out=[];let cur='';String(s).split(/\s+/).forEach(word=>{const t=cur?cur+' '+word:word;if(this.getTextWidth(t)<=w||!cur)cur=t;else{out.push(cur);cur=word}});if(cur)out.push(cur);return out}
+  addPage(){this.pages.push([]);this.cur=this.pages.length-1}
+  setPage(i){this.cur=i-1}
+  getNumberOfPages(){return this.pages.length}
+  output(){
+    let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];const n=this.pages.length;
+    const add=(id,body)=>{off[id]=out.length;out+=`${id} 0 obj\n${body}\nendobj\n`};
+    add(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    add(2,`<< /Type /Pages /Count ${n} /Kids [${this.pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] >>`);
+    add(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    this.pages.forEach((pg,i)=>{const st=pg.join('\n');
+      add(5+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`);
+      add(6+2*i,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`)});
+    const xr=out.length,cnt=5+2*n;
+    out+=`xref\n0 ${cnt}\n0000000000 65535 f \n`;for(let i=1;i<cnt;i++)out+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+    out+=`trailer\n<< /Size ${cnt} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+    const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+    return new Blob([u],{type:'application/pdf'});
+  }
+}
+const loadPdf=()=>Promise.resolve({jsPDF:MiniPDF});
+// the built-in fonts cover Latin-1 only: swap the rupee sign and smart punctuation, drop the rest
+const pt=s=>String(s??'').replace(/₹\s?/g,'Rs. ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/·/g,'-').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+const prs=n=>{const v=Math.round(Number(n||0));return (v<0?'- ':'')+'Rs. '+Math.abs(v).toLocaleString('en-IN')};
+const pdate=ms=>new Date(ms).toLocaleDateString('en-IN',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'});
+const ptime=ms=>new Date(ms).toLocaleTimeString('en-IN',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const pdfName=b=>`${slug(BRAND)}-bill-${b.id}.pdf`;
+async function billPdf(bid){
+  const b=S.bookings[bid];if(!b)throw new Error('Booking not found');
+  const p=PR(b.pid)||{name:'',id:''};const t=totals(bid);const closed=b.status==='closed';
+  const {jsPDF}=await loadPdf();
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=14,R=W-M;let y=0;
+  const TEAL=[13,92,99],INK=[15,38,41],MUTE=[86,112,111],LINE=[216,229,227],SOFT=[238,245,244],CORAL=[200,69,43];
+  const col=c=>doc.setTextColor(...c);
+  const font=(sz,st='normal')=>{doc.setFont('helvetica',st);doc.setFontSize(sz)};
+  const txt=(s,x,yy,o)=>doc.text(pt(s),x,yy,o);
+  const fit=(s,w)=>{s=pt(s);if(doc.getTextWidth(s)<=w)return s;while(s.length>1&&doc.getTextWidth(s+'...')>w)s=s.slice(0,-1);return s+'...'};
+  const footer=()=>{font(8);col(MUTE);doc.setDrawColor(...LINE);doc.line(M,H-16,R,H-16);txt(`${p.name} - Bill ${b.id}`,M,H-11);txt(`Generated by ${BRAND} on ${pdate(Date.now())}, ${ptime(Date.now())}`,R,H-11,{align:'right'})};
+  const need=h=>{if(y+h>H-22){footer();doc.addPage();y=M+4;return true}return false};
+  // header band
+  doc.setFillColor(...TEAL);doc.rect(0,0,W,38,'F');
+  col([255,255,255]);font(18,'bold');txt(fit(p.name||'Property',120),M,16);
+  font(9.5);col([207,233,232]);
+  const loc=[p.village||p.area||'',p.phone?'Ph '+p.phone:''].filter(Boolean).join('   ');if(loc)txt(fit(loc,120),M,23);
+  txt(`Billing by ${BRAND}`,M,30);
+  col([255,255,255]);font(16,'bold');txt(closed?'FINAL BILL':'BILL',R,16,{align:'right'});
+  font(9.5);col([207,233,232]);txt(`Bill no. ${b.id}`,R,23,{align:'right'});txt(`Date ${pdate(Date.now())}`,R,30,{align:'right'});
+  y=46;
+  if(p.demo){doc.setFillColor(255,241,209);doc.roundedRect(M,y-5,R-M,9,2,2,'F');font(9,'bold');col([110,71,0]);txt('Sample listing: a demonstration bill, not a real charge.',M+3,y+0.8);y+=10}
+  if(!closed){font(9);col(MUTE);txt('Interim bill: the stay is still open, so this total can change.',M,y);y+=6}
+  // guest block
+  const info=[['Guest / group',b.guest&&b.guest!==b.name?`${b.name} (${b.guest})`:b.name],['Phone',b.phone||'-'],['Rooms',(b.rooms||[]).map(rl).join(', ')||'-'],
+    isTab(b)?['Type',SRC[b.source]||'']:['Stay',`${dfmt(b.checkIn)} to ${dfmt(b.checkOut)} (${nights(b.checkIn,b.checkOut)} night${nights(b.checkIn,b.checkOut)>1?'s':''})`],['Guests',String(b.guests||'-')],['Status',closed?'Checked out':LBL[b.status]||b.status]];
+  doc.setFillColor(...SOFT);doc.roundedRect(M,y,R-M,30,2.5,2.5,'F');
+  info.forEach(([k,v],i)=>{const cx=M+4+(i%2)*((R-M)/2),cy=y+8+Math.floor(i/2)*8.5;font(8);col(MUTE);txt(k,cx,cy-3.2);font(10,'bold');col(INK);txt(fit(v,(R-M)/2-8),cx,cy+1.2)});
+  y+=38;
+  // table helper: cols = [{h,w,align}]
+  const table=(title,cols,rows,opt={})=>{
+    need(22);font(12,'bold');col(TEAL);txt(title,M,y);y+=4;
+    const head=()=>{doc.setFillColor(...TEAL);doc.rect(M,y,R-M,7.5,'F');font(8.5,'bold');col([255,255,255]);let x=M;cols.forEach(c=>{txt(c.h,c.align==='right'?x+c.w-2:x+2,y+5.1,c.align==='right'?{align:'right'}:undefined);x+=c.w});y+=7.5};
+    head();
+    rows.forEach((r,ri)=>{
+      if(r.band){if(need(8)){head()}doc.setFillColor(...SOFT);doc.rect(M,y,R-M,7,'F');font(9,'bold');col(INK);txt(r.band,M+2,y+4.8);if(r.right){txt(r.right,R-2,y+4.8,{align:'right'})}y+=7;return}
+      if(need(7)){head()}
+      font(9,r.bold?'bold':'normal');col(r.mute?MUTE:INK);let x=M;
+      cols.forEach((c,ci)=>{const v=r.cells[ci]??'';txt(fit(v,c.w-4),c.align==='right'?x+c.w-2:x+2,y+4.8,c.align==='right'?{align:'right'}:undefined);x+=c.w});
+      if(r.strike){doc.setDrawColor(...MUTE);doc.line(M+2,y+3.6,R-2,y+3.6)}
+      doc.setDrawColor(...LINE);doc.line(M,y+7,R,y+7);y+=7;
+    });
+    if(opt.total){if(need(8)){head()}font(9.5,'bold');col(INK);txt(opt.total[0],M+2,y+5);txt(opt.total[1],R-2,y+5,{align:'right'});y+=8}
+    y+=5;
+  };
+  const CW=R-M;
+  // room charges
+  if((b.stay||[]).length)table('Room charges',[{h:'Room type',w:CW-112},{h:'Rooms',w:18,align:'right'},{h:'Nights',w:18,align:'right'},{h:'Rate / night',w:36,align:'right'},{h:'Amount',w:40,align:'right'}],
+    b.stay.map(s=>({cells:[s.name,String(s.qty),String(s.nights),prs(s.rate),prs(s.qty*s.rate*s.nights)]})),{total:['Room charges total',prs(t.stay)]});
+  // food & services, grouped by day
+  const os=bOrders(bid).slice().sort((a,c)=>a.at-c.at);
+  const rows=[];let lastDay='';const dayTot={};
+  os.forEach(o=>{if(o.status!=='cancelled'){const d=iso(new Date(o.at));dayTot[d]=(dayTot[d]||0)+oTotal(o)}});
+  os.forEach(o=>{const d=iso(new Date(o.at));if(d!==lastDay){rows.push({band:pdate(o.at),right:'Day total '+prs(dayTot[d]||0)});lastDay=d}
+    const cx=o.status==='cancelled';
+    o.lines.forEach((l,i)=>rows.push({strike:cx,mute:cx,cells:[i?'':ptime(o.at),i?'':rl(o.room),`${l.name}${l.kind==='service'?' (service)':''}${i===0&&cx?' - cancelled':i===0&&o.status!=='delivered'?' - '+(LBL[o.status]||o.status).toLowerCase():''}`,String(l.qty),prs(l.price),prs(l.qty*l.price)]}))});
+  if(!rows.length)rows.push({mute:true,cells:['','','No orders yet','','','']});
+  table('Food & services',[{h:'Time',w:20},{h:'Room',w:24},{h:'Item',w:CW-128},{h:'Qty',w:14,align:'right'},{h:'Rate',w:30,align:'right'},{h:'Amount',w:40,align:'right'}],rows,{total:['Food & services total',prs(t.food+t.serv)]});
+  if(os.some(o=>o.status==='cancelled')){font(8);col(MUTE);txt('Struck-through lines were cancelled and are not charged.',M,y-3);y+=3}
+  // orders by room
+  const rooms=b.rooms||[];
+  if(rooms.length>1)table('Orders by room',[{h:'Room',w:CW-60},{h:'Orders',w:20,align:'right'},{h:'Amount',w:40,align:'right'}],
+    rooms.map(r=>{const ro=os.filter(o=>o.room===r&&o.status!=='cancelled');return {cells:[rl(r),String(ro.length),prs(ro.reduce((a,o)=>a+oTotal(o),0))]}}));
+  // other charges
+  if((b.extras||[]).length)table('Other charges',[{h:'Date',w:36},{h:'Description',w:CW-76},{h:'Amount',w:40,align:'right'}],
+    b.extras.map(e=>({cells:[e.at?pdate(e.at):'',e.label,prs(e.amt)]})),{total:['Other charges total',prs(t.extra)]});
+  // payments
+  if((b.pays||[]).length)table('Payments',[{h:'Date',w:30},{h:'For',w:22},{h:'Mode & reference',w:CW-122},{h:'Status',w:30},{h:'Amount',w:40,align:'right'}],
+    b.pays.map(x=>({strike:x.status==='rejected',mute:x.status&&x.status!=='verified',cells:[pdate(x.at),x.kind==='advance'?'Advance':x.kind==='balance'?'Balance':'Payment',[x.mode,x.ref?'ref '+x.ref:''].filter(Boolean).join(', ')||'-',!x.status||x.status==='verified'?'Received':x.status==='pending'?'Being checked':'Not received',prs(x.amt)]})));
+  // summary
+  need(70);
+  const sx=R-86;font(12,'bold');col(TEAL);txt('Bill summary',sx,y);y+=3;
+  const srow=(k,v,o={})=>{if(o.fill){doc.setFillColor(...o.fill);doc.rect(sx,y,86,8,'F')}font(o.big?11:9.5,o.bold?'bold':'normal');col(o.color||INK);txt(k,sx+2,y+5.4);txt(v,R-2,y+5.4,{align:'right'});if(!o.fill){doc.setDrawColor(...LINE);doc.line(sx,y+8,R,y+8)}y+=8};
+  srow('Room charges',prs(t.stay));srow('Food & drinks',prs(t.food));srow('Services',prs(t.serv));
+  if(t.extra)srow('Other charges',prs(t.extra));if(t.disc)srow('Discount','- '+prs(t.disc).replace('- ',''));
+  srow('Total bill',prs(t.total),{bold:true,big:true,fill:SOFT});
+  srow('Paid (received)',prs(t.paid));
+  if(t.pending)srow('Sent, being checked by host',prs(t.pending),{color:MUTE});
+  srow(t.bal>0?'Balance due':t.bal<0?'Refund due to guest':'Balance due',prs(Math.abs(t.bal)),{bold:true,big:true,fill:t.bal>0?[253,231,225]:[220,243,228],color:t.bal>0?CORAL:[17,101,47]});
+  if(t.open){y+=2;font(8.5);col(CORAL);txt(`${t.open} order${t.open>1?'s are':' is'} not yet delivered and ${t.open>1?'are':'is'} included above.`,sx,y+3);y+=5}
+  // notes
+  y+=6;need(24);font(8.5);col(MUTE);
+  const notes=[`All amounts in Indian rupees, as charged by ${p.name}.`,`Only payments the host has marked received are counted as paid.`,
+    closed&&b.final?`Final bill, closed on ${pdate(b.final.at)}.`:`This is an interim bill. See the live bill for the latest: ${BASE()}#guest-${b.id}`,
+    'This bill is not a GST tax invoice.'];
+  notes.forEach(n=>{doc.splitTextToSize(pt(n),R-M).forEach(l=>{need(5);doc.text(l,M,y);y+=4.2})});
+  footer();
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);font(8);col(MUTE);doc.text(`Page ${i} of ${n}`,W/2,H-11,{align:'center'})}
+  return new File([doc.output('blob')],pdfName(b),{type:'application/pdf'});
+}
+function savePdfFile(f){
+  const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function pdfAction(bid,mode){
+  const b=S.bookings[bid];if(!b)return toast('Booking not found');
+  toast('Making the PDF bill…');
+  let f;try{f=await billPdf(bid)}catch(e){console.error(e);return toast(e.message||'Could not make the PDF')}
+  if(mode==='share'&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:`${PR(b.pid)?.name||BRAND} bill ${b.id}`,text:`Your detailed bill from ${PR(b.pid)?.name||BRAND}.`});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  try{savePdfFile(f);toast(mode==='share'?'PDF saved. Attach it in WhatsApp with the 📎 button.':'PDF bill downloaded')}catch(e){toast('Download blocked here. Open the app in your browser to save the PDF.')}
 }
 function timelineHtml(b){
   const ev=[...(b.log||[])];
@@ -912,7 +1067,7 @@ function renderGuest(bid){
     body=menu.length?`<input class="i" id="srch" type="search" placeholder="Search the menu" value="${esc(S.q)}" aria-label="Search the menu" style="margin-bottom:10px"><div class="chips"><button class="chip" data-act="cat" data-k="" aria-pressed="${!S.cat}">All</button>${cats.map(c=>`<button class="chip" data-act="cat" data-k="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('')}</div>
     ${cats.filter(c=>shown.some(m=>m.cat===c)).map(c=>`<h3 class="cat">${esc(c)}</h3>${shown.filter(m=>m.cat===c).map(row).join('')}`).join('')||'<p class="muted">No dishes match.</p>'}`:`<div class="empty card"><h3>Menu coming soon</h3><p>${esc(p.name)} hasn't added its menu yet. Services are open.</p></div>`;
   }else if(S.gTab==='serv')body=`<h3 class="cat" style="margin-top:0">Ask for something</h3>${servOf(p).map(row).join('')}<p class="note">Requests go to the staff with your room number, just like food orders.</p>`;
-  else if(S.gTab==='bill')body=`${closed?reviewBox(b,p):''}${t.bal-t.pending>0&&b.status==='confirmed'?`<div style="margin-bottom:14px">${payBox(b,p,t.bal-t.pending,'balance')}</div>`:''}${b.phone&&waNum(b.phone)?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sp"><b>WhatsApp summary</b><br><span class="muted" style="font-size:14px">${b.wa?`${esc(p.name)} sends today's orders to ${esc(b.phone)} at the end of the day.`:'Get today\'s orders on WhatsApp.'}</span></span><a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,daySummary(b).text))}" target="_blank" rel="noopener">Send to my WhatsApp now</a></div>`:''}<div class="slip">${statementHtml(b,false)}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Activity</h3><p class="note" style="margin:2px 0 6px">Everything you and ${esc(p.name)} did on this booking — they see the same list.</p>${timelineHtml(b)}</div>`;
+  else if(S.gTab==='bill')body=`${closed?reviewBox(b,p):''}${t.bal-t.pending>0&&b.status==='confirmed'?`<div style="margin-bottom:14px">${payBox(b,p,t.bal-t.pending,'balance')}</div>`:''}${b.phone&&waNum(b.phone)?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sp"><b>WhatsApp summary</b><br><span class="muted" style="font-size:14px">${b.wa?`${esc(p.name)} sends today's orders to ${esc(b.phone)} at the end of the day.`:'Get today\'s orders on WhatsApp.'}</span></span><a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,daySummary(b).text))}" target="_blank" rel="noopener">Send to my WhatsApp now</a></div>`:''}<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="pdfsave" data-id="${esc(b.id)}">Download PDF bill</button><button class="btn" data-act="pdfshare" data-id="${esc(b.id)}">Share PDF</button></div><div class="slip">${statementHtml(b,false)}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Activity</h3><p class="note" style="margin:2px 0 6px">Everything you and ${esc(p.name)} did on this booking — they see the same list.</p>${timelineHtml(b)}</div>`;
   else body=os.length?os.map(o=>orderCard(o,false)).join(''):`<div class="empty card"><h3>No orders yet</h3><p>Everything you order shows up here with its status and price.</p></div>`;
   $('#app').innerHTML=head+`<div class="tab rv" style="--i:1"><div><span>Your bill so far</span><b class="num" id="gTot">${rs(t.total)}</b></div>${t.stay?`<div><span>Rooms</span><b class="num">${rs(t.stay)}</b></div>`:''}<div><span>Food & services</span><b class="num">${rs(t.food+t.serv)}</b></div>${t.paid?`<div><span>Paid</span><b class="num">${rs(t.paid)}</b></div>`:''}<span class="sp"></span><div style="font-size:14px;color:#c9ecea">${(b.rooms||[]).map(r=>`${esc(rl(r))}: ${rs(os.filter(o=>o.room===r&&o.status!=='cancelled').reduce((a,o)=>a+oTotal(o),0))}`).join(' · ')}</div></div>
   ${closed?`<div class="card rv" style="--i:2;margin-bottom:14px"><b>This stay is checked out.</b> Your full bill and history are under Bill.</div>`:`<div class="row rv" style="--i:2;margin-bottom:12px"><span style="font-weight:700">Ordering for</span>${(b.rooms||[]).map(r=>`<button class="chip" data-act="room" data-k="${esc(r)}" aria-pressed="${S.room===r}">${esc(rl(r))}</button>`).join('')}</div>`}
@@ -1044,8 +1199,9 @@ function renderEOD(){
   ${list.length?list.map(({b,sm},i)=>{const ok=b.phone&&waNum(b.phone);const sent=sentKey(b);return `<div class="order rv" style="--i:${i+2}"><div class="row"><b style="font-size:18px">${esc(b.name)}</b><span class="muted">${esc((b.rooms||[]).map(rl).join(', '))}</span><span class="sp"></span><b class="num">${rs(sm.dayT)}</b></div>
    <div class="muted" style="font-size:14px">${sm.count} order${sm.count===1?'':'s'} · ${esc(SRC[b.source]||'')}${b.phone?' · '+esc(b.phone):' · no number'}${b.wa?' · asked for summary':''}</div>
    <details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px;font-weight:700">Preview message</summary><pre style="white-space:pre-wrap;font:14px/1.45 Figtree,sans-serif;background:var(--soft);padding:10px;border-radius:10px">${esc(sm.text)}</pre></details>
-   <div class="row" style="margin-top:8px">${ok?`<a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,sm.text))}" target="_blank" rel="noopener" data-act="wasent" data-id="${esc(b.id)}">${sent?'Send again':'Send on WhatsApp'}</a>`:`<span class="muted" style="font-size:14px">No WhatsApp number — copy the message instead.</span>`}<button class="btn sm" data-act="copytxt" data-t="${esc(sm.text)}">Copy message</button>${sent?'<span class="pill s-closed">Sent</span>':''}</div></div>`}).join(''):`<div class="empty card rv" style="--i:2"><h3>No orders on ${dfmt(day)}</h3><p>Guests who order that day show up here.</p></div>`}
-  <p class="note">Sending opens WhatsApp on this phone with the message filled in. Fully automatic sending needs a WhatsApp Business API account.</p>`;
+   <div class="row" style="margin-top:8px">${ok?`<a class="btn sm" style="background:#25d366;border-color:#25d366;color:#06301a" href="${esc(waLink(b.phone,sm.text))}" target="_blank" rel="noopener" data-act="wasent" data-id="${esc(b.id)}">${sent?'Send again':'Send on WhatsApp'}</a>`:`<span class="muted" style="font-size:14px">No WhatsApp number — copy the message instead.</span>`}<button class="btn sm" data-act="pdfshare" data-id="${esc(b.id)}">Share PDF bill</button><button class="btn sm" data-act="copytxt" data-t="${esc(sm.text)}">Copy message</button>${sent?'<span class="pill s-closed">Sent</span>':''}</div></div>`}).join(''):`<div class="empty card rv" style="--i:2"><h3>No orders on ${dfmt(day)}</h3><p>Guests who order that day show up here.</p></div>`}
+  <p class="note">Sending opens WhatsApp on this phone with the message filled in, including a link to the detailed PDF bill. To send the PDF itself, tap Share PDF bill and pick WhatsApp. Fully automatic sending needs a WhatsApp Business API account.</p>`;
+  loadPdf().catch(()=>{});
   $('#eD').onchange=()=>{S.eodDay=$('#eD').value;render()};
 }
 
@@ -1065,7 +1221,7 @@ function renderBill(bid){
   $('#app').innerHTML=`<p class="rv"><a href="#bookings">← Bookings</a></p>
   <div class="slip rv" style="--i:1"><div class="hero" style="margin-top:6px"><div><h2>${esc(b.name)}</h2><div class="muted">${esc(p.name)} · ${esc(b.id)} · ${esc((b.rooms||[]).map(rl).join(', '))} · ${isTab(b)?esc(SRC[b.source]):`${dfmt(b.checkIn)} → ${dfmt(b.checkOut)}`}${b.phone?' · '+esc(b.phone):''}</div></div><span class="sp"></span><span class="pill s-${esc(b.status)}">${closed?'Bill finalised':esc(LBL[b.status])}</span></div>
   ${statementHtml(b,true)}
-  <div class="row" style="margin-top:16px"><button class="btn ac" data-act="copybill">Copy bill for WhatsApp</button>${closed?`<button class="btn" data-act="reopen">Reopen stay</button>`:`<button class="btn pri" data-act="final">Finalise & check out</button>`}</div></div>
+  <div class="row" style="margin-top:16px"><button class="btn ac" data-act="copybill">Copy bill for WhatsApp</button><button class="btn" data-act="pdfshare" data-id="${esc(b.id)}">Share PDF bill</button><button class="btn" data-act="pdfsave" data-id="${esc(b.id)}">Download PDF</button>${closed?`<button class="btn" data-act="reopen">Reopen stay</button>`:`<button class="btn pri" data-act="final">Finalise & check out</button>`}</div></div>
   ${closed?'':`<div class="grid2 rv" style="--i:2;margin-top:16px">
    <form class="card" id="payF"><h3 style="font-size:22px">Record payment</h3><div class="grid2"><div><label class="f" for="pAmt">Amount (₹)</label><input class="i" id="pAmt" type="number" min="1" required value="${t.bal>0?t.bal:''}"></div><div><label class="f" for="pMode">Mode</label><select class="i" id="pMode"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select></div></div><label class="f" for="pRef">Reference (optional)</label><input class="i" id="pRef"><button class="btn pri" style="margin-top:12px">Add payment</button></form>
    <form class="card" id="xF"><h3 style="font-size:22px">Add charge or discount</h3><label class="f" for="xL">Description</label><input class="i" id="xL" placeholder="e.g. Taxi to Jari, broken mug"><label class="f" for="xA">Amount (₹)</label><input class="i" id="xA" type="number" min="1"><div class="row" style="margin-top:12px"><button class="btn pri">Add charge</button><button class="btn" type="button" data-act="disc">Set as discount</button></div><p class="note">Guests see every charge with its time.${isTab(b)?' Booked by phone? Add the room tariff here.':''}</p></form></div>`}
@@ -1466,6 +1622,8 @@ document.addEventListener('click',async e=>{
   else if(a==='wasent'){const b=S.bookings[id];const day=S.eodDay||todayISO();const txt='WhatsApp summary sent for '+dfmt(day);if(b&&!(b.log||[]).some(x=>x.text===txt))put('bookings',id,{...b,log:[...(b.log||[]),logE('property',txt)]})}
   else if(a==='copylink')copy(BASE()+'#guest-'+id,'Guest link copied');
   else if(a==='copytxt')copy(el.dataset.t,'Copied');
+  else if(a==='pdfshare')pdfAction(id,'share');
+  else if(a==='pdfsave')pdfAction(id,'save');
   else if(a==='copygps'){const p=PR(id);copy(num(p.lat).toFixed(5)+', '+num(p.lng).toFixed(5),'GPS copied')}
   else if(a==='copybill')copy(billText(B()),'Bill copied — paste it in WhatsApp');
   else if(a==='final'){const t=totals(r.slice(5));$('#dlgBody').innerHTML=`<h2 style="font-size:26px">Finalise bill for ${esc(B().name)}?</h2><p>Total ${rs(t.total)}, paid ${rs(t.paid)}, balance ${rs(t.bal)}.${t.open?` <b style="color:var(--new)">${t.open} order(s) are still not delivered.</b>`:''} Guests can no longer order once checked out, and will be asked for a review.</p><div class="row"><button class="btn" data-act="close">Not yet</button><span class="sp"></span><button class="btn pri" data-act="finalok">Finalise</button></div>`;$('#dlg').showModal()}
