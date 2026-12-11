@@ -39,7 +39,7 @@ index.html               the whole app (HTML + CSS + JS, single file)
 assets/logo/             logo: static, animated, app icon, previews
 tools/make_logo.py       generates the static logo SVGs (fontTools)
 tools/make_animated_logo.py  generates the animated (day/night, seasons) logo
-tools/full_test.py       full A-to-Z test (264 checks; any width; normal page or sandboxed iframe)
+tools/full_test.py       full A-to-Z test (280 checks; any width; normal page or sandboxed iframe)
 tools/e2e_test.py        quick end-to-end test (54 checks)
 tools/tara_qa_test.py    Tara question bank (227 questions incl. Hinglish & typos)
 ```
@@ -65,9 +65,13 @@ python tools/full_test.py 390 frame    # inside a sandboxed iframe
 python tools/tara_qa_test.py           # Tara's question bank
 ```
 
-The full test (needs `pdftotext` from poppler for the PDF checks) has 264 checks: every screen at the chosen width (clean text, labelled inputs, named buttons, tap sizes, no sideways scrolling), all 10 sample properties, search and filters, booking with % and fixed advances, the host changing one booking's advance, part-payment requests, UPI payments with UTR, receipts and the PDF bill (opened and read back), orders, cancellations, room and café tabs, group check by phone digits, phone bookings, end-of-day WhatsApp, discounts, finalising and reopening, reviews, the menu editor, house info, Google rating, PIN change, photos, registration, data surviving a reload, and Tara. It was run at 360, 390, 768, 1024, 1366 and 1920 px and in the sandboxed iframe.
+The full test (needs `pdftotext` from poppler for the PDF checks) has 280 checks: every screen at the chosen width (clean text, labelled inputs, named buttons, tap sizes, no sideways scrolling), all 10 sample properties, search and filters, booking with % and fixed advances, the host changing one booking's advance, part-payment requests, UPI payments with UTR, receipts and the PDF bill (opened and read back), orders, cancellations, room and café tabs, group check by phone digits, phone bookings, end-of-day WhatsApp, discounts, finalising and reopening, reviews, the menu editor, house info, Google rating, PIN change, photos, registration, data surviving a reload, the contact form, and Tara. It was run at 360, 390, 768, 1024, 1366 and 1920 px and in the sandboxed iframe.
 
 The quick test covers 54 checks: booking, advance payment (simulated and UPI with UTR, owner verification), owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Tara (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
+
+## Contact form
+
+The Contact us page (`#contact`, linked from the home page, the owner page, Register and Profile) sends enquiries to support@thikaana.co through FormSubmit (formsubmit.co), with no server of our own. The first message sent from the live site makes FormSubmit email support@thikaana.co an "Activate Form" link: click it once, then every later message arrives straight away. If sending fails, the visitor gets a "Send by email" button with the message already filled in.
 
 ## Visitor analytics
 

@@ -18,6 +18,7 @@ W = int(sys.argv[1]) if len(sys.argv) > 1 else 390
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'top'
 H = 844 if W < 700 else 900
 TMP = tempfile.mkdtemp()
+FAILMAIL = False
 IMG = os.path.join(TMP, 'photo.jpg')
 from PIL import Image, ImageDraw
 im = Image.new('RGB', (1200, 800), (120, 170, 200)); ImageDraw.Draw(im).polygon([(0, 800), (400, 250), (700, 600), (1000, 300), (1200, 800)], fill=(40, 90, 90)); im.save(IMG)
@@ -45,9 +46,12 @@ with sync_playwright() as p:
     errs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'ERR_FAILED' not in m.text and 'net::' not in m.text else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
+    SENT = []
     def route(r):
         u = r.request.url
-        if u.startswith('http://host.test/'): r.fulfill(body=FRAME, content_type='text/html')
+        if 'formsubmit.co' in u and MODE == 'top' and not FAILMAIL:
+            SENT.append(r.request.post_data); r.fulfill(body='{"success":"true","message":"The form was submitted successfully."}', content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
+        elif u.startswith('http://host.test/'): r.fulfill(body=FRAME, content_type='text/html')
         elif u.startswith('http://app.test/'): r.fulfill(body=APP, content_type='text/html')
         else: r.abort()
     pg.route('**/*', route)
@@ -489,6 +493,45 @@ with sync_playwright() as p:
         f.locator('#dySug [data-act=dyq]').first.click(); pg.wait_for_timeout(400); ok('Tara: suggestion chip answers', fr().locator('#dyMsgs > *').count() > n)
         f.locator('[data-act=dyclose]').click()
     step('everything else', s17)
+
+    # ---------------- 18. contact / enquiry form ----------------
+    def s18():
+        global FAILMAIL
+        go('home'); ok('Home: Talk to us + Contact us links', fr().locator('a[href="#contact"]').count() >= 2)
+        go('owner'); ok('Owner page: Talk to us link', fr().locator('a[href="#contact"]').count() >= 1)
+        go('contact'); bad, un, nl, br_, ov, sm = hygiene('contact')
+        ok('Contact: clean, labelled, no overflow, tap sizes', not bad and un == 0 and not nl and not ov and not sm, (bad, un, nl, ov, sm))
+        ok('Contact: shows support email', 'support@thikaana.co' in txt())
+        blocked = lambda word, sel: (word in fr().inner_text('#toast') or not fr().evaluate(f"document.querySelector('{sel}').checkValidity()")) and 'Thanks' not in txt()
+        f.locator('#eqB').click(); pg.wait_for_timeout(200); ok('Contact: name required', blocked('add your name', '#eqN'))
+        f.locator('#eqN').fill('Rohan Negi'); f.locator('#eqP').fill('98765'); f.locator('#eqB').click(); pg.wait_for_timeout(200)
+        ok('Contact: 10-digit phone required', blocked('10-digit', '#eqP'))
+        f.locator('#eqP').fill('98765 43210'); f.locator('#eqE').fill('rohan@'); f.locator('#eqB').click(); pg.wait_for_timeout(200)
+        ok('Contact: bad email refused', blocked('incomplete', '#eqE'))
+        f.locator('#eqE').fill('rohan@example.com'); f.locator('#eqB').click(); pg.wait_for_timeout(200); ok('Contact: message required', blocked('short message', '#eqM'))
+        f.locator('#eqProp').fill('Negi Homestay'); f.locator('#eqPlace').fill('Waichin'); f.locator('#eqRooms').fill('6')
+        f.locator('#eqM').fill('How does setup work and what does it cost after the first year?'); f.locator('#eqB').click(); pg.wait_for_timeout(200)
+        ok('Contact: consent required', 'tick the box' in fr().inner_text('#toast'))
+        f.locator('#eqC').check()
+        f.locator('#eqT').select_option('Guest'); pg.wait_for_timeout(100); ok('Contact: owner fields hide for guests', not fr().locator('#eqProp').is_visible())
+        f.locator('#eqT').select_option('Property owner'); pg.wait_for_timeout(100); ok('Contact: owner fields show for owners', fr().locator('#eqProp').is_visible())
+        f.locator('#eqB').click(); pg.wait_for_timeout(900)
+        if MODE == 'top':
+            import json as _j
+            body = _j.loads(SENT[-1]) if SENT else {}
+            ok('Contact: email sent to support@thikaana.co with all details', body.get('Name') == 'Rohan Negi' and body.get('Property') == 'Negi Homestay' and body.get('Rooms') == '6' and 'Property owner' in body.get('_subject', '') and body.get('_replyto') == 'rohan@example.com', body)
+            ok('Contact: thank-you screen', 'Thanks, Rohan Negi' in txt())
+            f.locator('[data-act=enqnew]').click(); pg.wait_for_timeout(300)
+            f.locator('#eqN').fill('Again'); f.locator('#eqP').fill('9876543210'); f.locator('#eqM').fill('Second message right away'); f.locator('#eqC').check(); f.locator('#eqB').click(); pg.wait_for_timeout(300)
+            ok('Contact: repeat within a minute blocked', 'wait a minute' in fr().inner_text('#toast'))
+            FAILMAIL = True; fr().evaluate("sessionStorage.removeItem('gh-enq-at')"); fr().evaluate('location.reload()'); pg.wait_for_timeout(1200)
+            go('contact'); f.locator('#eqN').fill('Offline Owner'); f.locator('#eqP').fill('9876543210'); f.locator('#eqM').fill('Testing the email fallback'); f.locator('#eqC').check()
+            f.locator('#eqB').click(); pg.wait_for_timeout(1500)
+        ok('Contact: if sending fails, email fallback with message filled in', 'Send by email' in dlg() and fr().locator('#dlg a[href^="mailto:support@thikaana.co"]').count() == 1)
+        close_dlg()
+        go('home'); f.locator('#dyFab').click(); pg.wait_for_timeout(200); f.locator('#dyIn').fill('how do I contact the atithi team?'); f.locator('#dyIn').press('Enter'); pg.wait_for_timeout(400)
+        ok('Tara: points to Contact us + support email', 'support@thikaana.co' in fr().inner_text('#dyMsgs')); f.locator('[data-act=dyclose]').click()
+    step('contact', s18)
 
     ok('No JavaScript errors during the whole run', not errs, errs[:4])
     for n, c, i in results:

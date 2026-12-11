@@ -641,6 +641,7 @@ function render(){
   if(r==='scan')return renderScanHub();
   if(r==='trips')return renderTrips();
   if(r==='me')return renderMe();
+  if(r==='contact')return renderContact();
   if(r.startsWith('p-'))return renderPropPage(r.slice(2));
   if(r.startsWith('rcpt-')){const m=r.slice(5).match(/^(.+)-(\d+)$/);const bid=m?m[1]:'';if(!S.bookings[bid])return renderGuest(bid);try{history.replaceState(null,'','#guest-'+bid)}catch(e){}S.gTab='bill';renderGuest(bid);rcptAction(bid,num(m[2]),'save');return}
   if(r.startsWith('pdf-')){const bid=r.slice(4);if(!S.bookings[bid])return renderGuest(bid);try{history.replaceState(null,'','#guest-'+bid)}catch(e){}S.gTab='bill';renderGuest(bid);pdfAction(bid,'save');return}
@@ -689,8 +690,8 @@ function renderHome(){
   <h2 class="sec rv" style="--i:3;margin-top:8px">How Atithi works</h2>
   <div class="how"><div class="rv" style="--i:4"><b>Book, call — or just walk in</b><span>Book on Atithi, ring the property, or simply turn up. Booking is optional.</span></div><div class="rv" style="--i:5"><b>Scan the QR</b><span>Enter your name and room — or table at the café. No app, no password.</span></div><div class="rv" style="--i:6"><b>Order from your room</b><span>Food, bonfire wood, hot water. Each order shows its price and status, room by room.</span></div><div class="rv" style="--i:7"><b>One clear bill</b><span>The same itemised bill on both phones, plus a WhatsApp summary every evening.</span></div></div>
   ${featured.length?`<div class="row" style="margin-top:30px"><h2 class="sec" style="margin:0">From the hills to the coast</h2><span class="sp"></span><a class="btn sm" href="#explore">See all stays</a></div><div class="grid3" style="margin-top:12px">${featured.map((p,i)=>stayCard(p,i+8)).join('')}</div>`:''}
-  <section class="band rv" style="--i:9"><div><h2>Own a homestay, camp, cottage or beach shack?</h2><p>Most small stays and cafés run on WhatsApp and a notebook. Atithi gives you bookings, a live kitchen order list and a bill your guests trust — on the phone you already have.</p><a class="btn ac" href="#register">List your property free</a></div>
-   <ul><li>Your own page with photos, videos, GPS pin and ratings</li><li>Phone bookings added in a minute</li><li>A QR code guests scan to order — rooms or café, booking optional</li><li>End-of-day WhatsApp summaries for every guest</li><li>Every charge logged — fewer arguments at checkout</li></ul></section>`;
+  <section class="band rv" style="--i:9"><div><h2>Own a homestay, camp, cottage or beach shack?</h2><p>Most small stays and cafés run on WhatsApp and a notebook. Atithi gives you bookings, a live kitchen order list and a bill your guests trust — on the phone you already have.</p><div class="row"><a class="btn ac" href="#register">List your property free</a><a class="btn" href="#contact">Talk to us</a></div></div>
+   <ul><li>Your own page with photos, videos, GPS pin and ratings</li><li>Phone bookings added in a minute</li><li>A QR code guests scan to order — rooms or café, booking optional</li><li>End-of-day WhatsApp summaries for every guest</li><li>Every charge logged — fewer arguments at checkout</li></ul></section>${contactStrip(false)}`;
   const el=$('#rcT');let shown=0;lines.forEach((l,i)=>setTimeout(()=>{if(!document.body.contains(el))return;const from=shown;shown+=l[2];countUp(el,from,shown)},1100+i*700+250));
 }
 function countUp(el,a,b){const t0=performance.now(),d=550;const st=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));el.textContent=rs(v);if(k<1)requestAnimationFrame(st)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)el.textContent=rs(b);else requestAnimationFrame(st)}
@@ -871,11 +872,59 @@ function renderTrips(){
   ${!S.me?`<div class="card rv" style="--i:1;margin-bottom:14px"><b>Sign in with your phone number</b> to see trips your host booked for you over the phone. <a href="#me">Sign in</a></div>`:''}
   ${list.length?list.map((b,i)=>{const p=PR(b.pid)||{name:'',id:''};const t=totals(b.id);return `<a class="pcard rv" style="--i:${i+2};flex-direction:row;margin-bottom:12px;align-items:stretch" href="#guest-${esc(b.id)}"><div class="art" style="width:120px;aspect-ratio:auto;flex:none">${cover(p)}</div><div class="body"><div class="row"><b style="font-size:18px">${esc(p.name)}</b><span class="sp"></span><span class="pill s-${esc(b.status)}">${esc(LBL[b.status])}</span></div><div class="muted" style="font-size:14px">${esc(b.name)} · ${dfmt(b.checkIn)} → ${dfmt(b.checkOut)}</div><div><span class="muted">Bill</span> <b class="num">${rs(t.total)}</b>${t.bal>0&&b.status!=='requested'?` <span class="muted">· due ${rs(t.bal)}</span>`:''}</div></div></a>`}).join(''):`<div class="empty card rv" style="--i:2"><h3>No trips yet</h3><p>Book a stay, or scan the QR code when you arrive.</p><a class="btn pri" href="#explore">Find a stay</a></div>`}`;
 }
+/* ---------- CONTACT / ENQUIRY (emails support@thikaana.co) ---------- */
+const SUPPORT_EMAIL='support@thikaana.co';
+const ENQ_ENDPOINT='https://formsubmit.co/ajax/'+SUPPORT_EMAIL;
+const contactStrip=(owner)=>`<div class="card rv" style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px"><div style="flex:1 1 260px"><b>${owner?'Questions before you list your property?':'Questions, or want to list your property?'}</b><div class="muted" style="font-size:14.5px">Write to us and we'll reply within one working day. Or email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</div></div><a class="btn" href="#contact">Contact us</a></div>`;
+function enqMail(d){const body=[`I am: ${d.type}`,`Name: ${d.name}`,`Phone / WhatsApp: ${d.phone}`,d.email?`Email: ${d.email}`:'',d.prop?`Property: ${d.prop}`:'',d.place?`Location: ${d.place}`:'',d.rooms?`Rooms: ${d.rooms}`:'','',d.msg].filter((x,i)=>x!==''||i===7).join('\n');
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${BRAND} enquiry — ${d.type} — ${d.name}`)}&body=${encodeURIComponent(body)}`}
+function renderContact(){
+  const t=S.enqType||'Property owner';const own=t==='Property owner';
+  if(S.enqDone){const d=S.enqDone;$('#app').innerHTML=`<div class="card rv" style="max-width:620px;margin:20px auto;text-align:center"><div style="font-size:48px;color:var(--ok)">✓</div><h2 style="font-size:30px">Thanks, ${esc(d.name)}!</h2><p class="muted" style="font-size:16px">Your message reached the ${BRAND} team. We'll reply within one working day on ${d.email?'email or ':''}WhatsApp (${esc(d.phone)}).</p><div class="row" style="justify-content:center;margin-top:14px"><a class="btn pri" href="#${own?'register':'explore'}">${own?'List your property now':'Explore stays'}</a><button class="btn" data-act="enqnew">Send another message</button></div></div>`;return}
+  $('#app').innerHTML=`<div class="grid2" style="align-items:start">
+  <div class="rv"><h2 style="font-size:clamp(30px,5vw,44px)">Talk to the ${BRAND} team</h2><p class="muted" style="font-size:17px;max-width:46ch">Own a homestay, camp, cottage or café and want to know how ${BRAND} works, what it costs, or how we set it up? Ask us anything. Guests and partners are welcome too.</p>
+   <ul style="margin:14px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px;line-height:1.45"><li><b>Founding offer:</b> the first 50 properties use ${BRAND} free for 12 months, and we set it up for you.</li><li><b>Quick reply:</b> within one working day, on WhatsApp or email, in English or Hindi.</li><li><b>Prefer email?</b> <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></li></ul></div>
+  <form class="card rv" style="--i:1" id="enqF" novalidate><h3 style="font-size:24px">Send us a message</h3>
+   <label class="f" for="eqT">I am a</label><select class="i" id="eqT">${['Property owner','Guest','Partner or other'].map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select>
+   <label class="f" for="eqN">Your name</label><input class="i" id="eqN" autocomplete="name" maxlength="80" required>
+   <label class="f" for="eqP">Phone / WhatsApp</label><input class="i" id="eqP" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required pattern="[0-9 +]{10,20}" title="A 10-digit phone or WhatsApp number" placeholder="98765 43210">
+   <label class="f" for="eqE">Email (optional)</label><input class="i" id="eqE" type="email" autocomplete="email" maxlength="120">
+   <div id="eqOwn" ${own?'':'hidden'}><div class="grid2"><div><label class="f" for="eqProp">Property name</label><input class="i" id="eqProp" maxlength="80"></div><div><label class="f" for="eqPlace">Location</label><input class="i" id="eqPlace" maxlength="80" placeholder="e.g. Tosh, Himachal"></div></div>
+    <label class="f" for="eqRooms">Number of rooms (optional)</label><input class="i num" id="eqRooms" type="number" min="0" max="500" inputmode="numeric"></div>
+   <label class="f" for="eqM">Your message</label><textarea class="i" id="eqM" rows="5" maxlength="2000" required placeholder="${own?'e.g. I run a 6-room homestay in Waichin. How does setup work and what does it cost after the first year?':'How can we help?'}"></textarea>
+   <div style="position:absolute;left:-5000px" aria-hidden="true"><label for="eqH">Leave this empty</label><input id="eqH" tabindex="-1" autocomplete="off"></div>
+   <label style="display:flex;gap:10px;margin-top:14px;align-items:flex-start;font-size:14.5px;line-height:1.45;cursor:pointer"><input type="checkbox" id="eqC" style="width:22px;height:22px;margin:1px 0 0;flex:none"><span style="flex:1;min-width:0">${BRAND} may contact me about this message on WhatsApp, phone or email.</span></label>
+   <button class="btn pri" id="eqB" style="width:100%;margin-top:14px">Send message</button>
+   <p class="note">Your message goes to ${SUPPORT_EMAIL}. We use your details only to reply.</p></form></div>`;
+  $('#eqT').onchange=()=>{S.enqType=$('#eqT').value;$('#eqOwn').hidden=$('#eqT').value!=='Property owner'};
+  $('#enqF').onsubmit=async e=>{e.preventDefault();
+    const d={type:$('#eqT').value,name:$('#eqN').value.trim(),phone:$('#eqP').value.trim(),email:$('#eqE').value.trim(),msg:$('#eqM').value.trim()};
+    if(d.type==='Property owner'){d.prop=$('#eqProp').value.trim();d.place=$('#eqPlace').value.trim();d.rooms=$('#eqRooms').value.trim()}
+    if(!d.name)return toast('Please add your name'),$('#eqN').focus();
+    if(digits(d.phone).length<10)return toast('Please add a 10-digit phone or WhatsApp number'),$('#eqP').focus();
+    if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))return toast('That email address looks incomplete'),$('#eqE').focus();
+    if(d.msg.length<10)return toast('Please write a short message (at least a few words)'),$('#eqM').focus();
+    if(!$('#eqC').checked)return toast('Please tick the box so we can reply to you');
+    if($('#eqH').value)return;
+    const last=num(SS.get('gh-enq-at'),0);if(Date.now()-last<60000)return toast('Message already sent. Please wait a minute before sending another.');
+    const btn=$('#eqB');btn.disabled=true;btn.textContent='Sending…';
+    let ok=false,why='';
+    try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
+      const res=await fetch(ENQ_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:ctl.signal,body:JSON.stringify({
+        _subject:`${BRAND} enquiry — ${d.type} — ${d.name}`,_template:'table',_captcha:'false',_replyto:d.email||undefined,
+        'I am':d.type,Name:d.name,'Phone / WhatsApp':d.phone,Email:d.email||'-',Property:d.prop||'-',Location:d.place||'-',Rooms:d.rooms||'-',Message:d.msg,'Sent from':location.origin+location.pathname,'Sent at':new Date().toLocaleString('en-IN',{timeZone:TZ})})});
+      clearTimeout(tm);const j=await res.json().catch(()=>({}));ok=res.ok&&String(j.success)==='true';why=j.message||''}catch(err){why=String(err&&err.message||err)}
+    btn.disabled=false;btn.textContent='Send message';
+    if(ok){SS.set('gh-enq-at',Date.now());track('enquiry_sent',{type:d.type});S.enqDone=d;render();return}
+    console.warn('Enquiry not sent:',why);
+    $('#dlgBody').innerHTML=`<h2 style="font-size:24px">We couldn't send it from here</h2><p>${navigator.onLine===false?'You seem to be offline.':'Something blocked the message.'} Send it by email instead — your message is already filled in.</p><div class="row" style="margin-top:12px"><a class="btn pri" href="${esc(enqMail(d))}">Send by email</a><button class="btn" data-act="copytxt" data-t="${esc(SUPPORT_EMAIL)}">Copy email address</button><span class="sp"></span><button class="btn ghost" data-act="close">Close</button></div>`;
+    $('#dlg').showModal()};
+}
 function renderMe(){
   $('#app').innerHTML=`<div class="hero rv"><div><h2>${S.me?'Your profile':'Sign in'}</h2></div></div>
   <form class="card rv" style="--i:1;max-width:520px" id="meF"><label class="f" for="mN">Name</label><input class="i" id="mN" required value="${esc(S.me?.name||'')}"><label class="f" for="mP">Phone number</label><input class="i" id="mP" required inputmode="tel" value="${esc(S.me?.phone||'')}">
    <div class="row" style="margin-top:14px"><button class="btn pri">${S.me?'Save':'Sign in'}</button>${S.me?'<button type="button" class="btn ghost dang" data-act="signout">Sign out</button>':''}</div>
-   <p class="note">No password needed. Your phone number links bookings made online or over the phone to you. It stays on this phone.</p></form>`;
+   <p class="note">No password needed. Your phone number links bookings made online or over the phone to you. It stays on this phone.</p></form>${contactStrip(false)}`;
   $('#meF').onsubmit=e=>{e.preventDefault();if(digits($('#mP').value).length<8)return toast('Enter a full phone number');S.me={name:$('#mN').value.trim(),phone:$('#mP').value.trim(),at:Date.now()};LS.set('gh-me',S.me);toast('Saved');location.hash='trips'};
 }
 
@@ -1223,7 +1272,7 @@ function renderOwnerGate(){
    <label class="f" for="ogP">Property</label><select class="i" id="ogP">${props.map(p=>`<option value="${esc(p.id)}" ${p.id===S.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
    <label class="f" for="ogK">Owner PIN</label><input class="i num" id="ogK" inputmode="numeric" maxlength="6" autocomplete="off" required style="letter-spacing:.3em;font-size:22px">
    <button class="btn pri" style="width:100%;margin-top:14px">Open desk</button><p class="note">Demo properties use PIN 1234.</p></form>
-   <div class="card rv" style="--i:2"><h3 style="font-size:22px">New to ${BRAND}?</h3><p class="muted" style="margin:4px 0 12px">List your homestay, camp, cottage or beach stay — free while we pilot.</p><a class="btn ac" href="#register">List your property</a></div></div></div>`;
+   <div class="card rv" style="--i:2"><h3 style="font-size:22px">New to ${BRAND}?</h3><p class="muted" style="margin:4px 0 12px">List your homestay, camp, cottage or beach stay — free while we pilot.</p><div class="row"><a class="btn ac" href="#register">List your property</a><a class="btn" href="#contact">Talk to us</a></div></div></div></div>`;
   $('#ogF').onsubmit=e=>{e.preventDefault();const p=PR($('#ogP').value);if(!p)return;if(String(p.pin||'')!==$('#ogK').value.trim())return toast('Wrong PIN');unlock(p.id);S.pid=p.id;LS.set('gh-pid',p.id);toast('Welcome back');location.hash='desk'};
 }
 function roomsFrom(txt,old=[]){return txt.split('\n').map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[0]).map((a,i)=>({id:(old.find(r=>r.name===a[0])||{}).id||('r'+i+Math.random().toString(36).slice(2,5)),name:a[0],cap:num(a[1],2)||2,tariff:num(String(a[2]||'').replace(/[^\d.]/g,''),0)}))}
@@ -1243,7 +1292,7 @@ function renderRegister(){
    <label class="f" for="rK">Create an owner PIN (4–6 digits)</label><input class="i num" id="rK" inputmode="numeric" maxlength="6" required pattern="[0-9]{4,6}" style="letter-spacing:.3em">
    <button class="btn ac" style="width:100%;margin-top:14px">Register property</button></form>
   <div class="card rv" style="--i:1"><h3 style="font-size:24px;margin-bottom:8px">What you get</h3>
-   <ul style="padding-left:20px;margin:0;display:grid;gap:8px"><li>A page with your photos, videos, GPS pin, directions and ratings</li><li>Booking requests you confirm, with room numbers you assign</li><li>Phone bookings added in a minute</li><li>Your own menu and services — bonfire wood, hot water, blankets, taxi</li><li>A QR card guests scan to order — no app to install</li><li>One itemised bill both sides see, with every change logged</li></ul></div></div>`;
+   <ul style="padding-left:20px;margin:0;display:grid;gap:8px"><li>A page with your photos, videos, GPS pin, directions and ratings</li><li>Booking requests you confirm, with room numbers you assign</li><li>Phone bookings added in a minute</li><li>Your own menu and services — bonfire wood, hot water, blankets, taxi</li><li>A QR card guests scan to order — no app to install</li><li>One itemised bill both sides see, with every change logged</li></ul></div></div>${contactStrip(true)}`;
   $('#rD').onchange=()=>{const d=DST($('#rD').value);if(d)$('#rSc').value=d.scene};
   const g=$('#rG');g.oninput=()=>{const v=parseGps(g.value);$('#rGo').textContent=v?`Found ${v.lat.toFixed(5)}, ${v.lng.toFixed(5)} ✓`:(g.value?'Could not read coordinates — paste a Maps link or "lat, lng".':'In Google Maps, long-press your property, copy the coordinates at the top, and paste them here.')};
   $('#rgF').onsubmit=async e=>{e.preventDefault();
@@ -1504,6 +1553,7 @@ function dishAnswer(q,c){
   return `At ${p.name}: ${hits.map(it=>`${it.name} — ${priceOf(p,it)?rs(priceOf(p,it)):(it.ask?'price confirmed by staff':'no charge')}${isOff(p,it)?' (not available right now)':''}${it.kind==='food'?(it.nv?' · non-veg':' · veg'):''}`).join('; ')}. ${c.b?'Order it from the Menu or Services tab.':'Once you\'re at the property, scan the QR to order.'}`;
 }
 const EXTRA_CONCEPTS=[
+['contact_us',/(contact|reach|email|mail|talk to|speak to|call|message)\b.{0,16}(atithi|your team|the team|support|you guys|company|founder)|support@|customer (care|support)|helpline|help ?desk|enquir(y|e) about atithi|query about atithi/],
 ['partpay',/\d+ now|rest later|pay (half|part|some)|part.?payment|partial|baaki baad me|aadha/],
 ['owner_receipt',/receipt|pdf|invoice|proof of payment|payment slip/],
 ['owner_advance',/(change|edit|lower|reduce|custom|fixed|set)\b.{0,20}advance|advance amount|part.?payment|partial payment|pay (some|part)|\d+ now|rest later|ask (for )?(a )?payment|payment request/],
@@ -1566,6 +1616,7 @@ const KB2={
  extend:c=>`Ask the host if your room is free for longer. If they agree, they'll update your stay and the extra nights appear on your bill — you'll see the change in the activity list.`,
  changeroom:c=>`Ask the staff to move you. If the new room costs more, the host adds the difference to your bill, and it shows in the activity list with the time.`,
  receipt:c=>`Open your stay → Bill → "Download PDF bill" for a detailed PDF: rooms, every order with quantity, rate and amount, extras, payments and the balance. Each payment the host has received also has its own "Receipt PDF". The host can send both on WhatsApp. For a GST tax invoice, ask the host; ${BRAND} doesn't issue tax invoices.`,
+ contact_us:c=>`To reach the ${BRAND} team, open Contact us (${BASE()}#contact) and send a message, or email ${SUPPORT_EMAIL}. We reply within one working day on WhatsApp or email. For anything about your stay, ask your host first: they can help fastest.`,
  partpay:c=>{const p=c.p||(c.b&&PR(c.b.pid));const al=c.b?askLeft(c.b):0;if(al)return KB.paybal(c);return `${p?`${p.name} ${hasAdv(p)?`normally asks for a ${advLabel(p)}`:'takes no advance'}. `:''}If you'd like to pay a different amount now and the rest later, ask the host: they can change the advance for your booking or ask for a part payment, and your booking page then shows exactly what to pay now. Every payment they receive gets a PDF receipt.`},
  owner_receipt:c=>`When you tap "Mark received" on a payment (or record a cash payment), ${BRAND} offers the receipt straight away: Send on WhatsApp, Share receipt PDF or Download. Every received payment on a guest's Bill keeps a "Send receipt" button. For the full itemised bill as a PDF, use "Share PDF bill" or "Download PDF" on the Bill, or "Share PDF bill" on the end-of-day screen.`,
  owner_advance:c=>`Two ways. For every booking: Property → Payments & advance — choose a % of the stay or a fixed amount such as ₹1,000. For one booking: Bookings → "Change advance" (quick picks: ₹500, ₹1,000, 25%, 50%, full stay or no advance). If the guest is already staying, open their Bill → "Ask for a part payment" — their bill then asks for exactly that amount. Each time ${BRAND} gives you a WhatsApp message to send them.`,
@@ -1655,8 +1706,8 @@ Object.assign(KB,KB2,{
  owner_qroff:c=>`Property tab → QR ordering: untick "Guests can open a room tab by scanning" and/or "Café visitors can order by scanning", then Save. Guests with bookings can still pick their name and order.`,
  dishq:c=>needP(c,p=>{const cats=[...new Set(menuOf(p).map(m=>m.cat))];return `I couldn't find that on ${p.name}'s menu. They serve ${cats.join(', ').toLowerCase()} — ${menuOf(p).slice(0,5).map(m=>m.name).join(', ')} and more. Ask the kitchen; they may make it on request.`})
 });
-const ORDER_G=['thanks','ask_host','trust','cancelorder','myorders','partpay','paybal','advance','dispute','offline','hidden','receipt','split','extend','changeroom','contact','bot','diet','kids','availability','rules','cancel','nearby','weather','address','vegmenu','rooms','bill','phonebook','cafe','checkin','cancel','pay','food','order','whatsapp','book','app','qr','wifi','power','hotwater','pets','parking','reach','services','group','privacy','review','safety','what','dishq'];
-const ORDER_O=['thanks','owner_receipt','owner_advance','owner_logout','owner_menufix','owner_details','owner_extend','owner_charge','owner_reviews','owner_qroff','owner_cancelorder','owner_stock','owner_refund','owner_cancel','owner_staff','owner_multi','owner_export','owner_link','owner_rules','owner_rooms','offline','bot','stats','fee','payout','list','phonebook','photos','owner_orders','menu_edit','checkout_bill','eod','whatsapp','dispute','qr','pin','legal','more_bookings','review','cafe','group','bill','pay','what'];
+const ORDER_G=['thanks','contact_us','ask_host','trust','cancelorder','myorders','partpay','paybal','advance','dispute','offline','hidden','receipt','split','extend','changeroom','contact','bot','diet','kids','availability','rules','cancel','nearby','weather','address','vegmenu','rooms','bill','phonebook','cafe','checkin','cancel','pay','food','order','whatsapp','book','app','qr','wifi','power','hotwater','pets','parking','reach','services','group','privacy','review','safety','what','dishq'];
+const ORDER_O=['thanks','contact_us','owner_receipt','owner_advance','owner_logout','owner_menufix','owner_details','owner_extend','owner_charge','owner_reviews','owner_qroff','owner_cancelorder','owner_stock','owner_refund','owner_cancel','owner_staff','owner_multi','owner_export','owner_link','owner_rules','owner_rooms','offline','bot','stats','fee','payout','list','phonebook','photos','owner_orders','menu_edit','checkout_bill','eod','whatsapp','dispute','qr','pin','legal','more_bookings','review','cafe','group','bill','pay','what'];
 function kbAnswer(q,c){const cs=concepts(q);const order=c.role==='owner'?ORDER_O:ORDER_G;const picks=order.filter(k=>cs.includes(k));
   const nq=normQ(q);
   if(c.role!=='owner'&&!picks.some(k=>!['food','vegmenu','order','services','dishq','availability'].includes(k))){const d=dishAnswer(nq,c);if(d)return d}
@@ -1755,6 +1806,7 @@ document.addEventListener('click',async e=>{
   else if(a==='copylink')copy(BASE()+'#guest-'+id,'Guest link copied');
   else if(a==='copytxt')copy(el.dataset.t,'Copied');
   else if(a==='pdfshare')pdfAction(id,'share');
+  else if(a==='enqnew'){S.enqDone=null;render()}
   else if(a==='rcptsave')rcptAction(id,el.dataset.i,'save');
   else if(a==='rcptshare')rcptAction(id,el.dataset.i,'share');
   else if(a==='rcptsend')rcptDialog(id,num(el.dataset.i),'Send the receipt');
