@@ -616,7 +616,7 @@ function shell(r){
 /* ---------- VISITOR ANALYTICS (Google Analytics 4) ----------
    Paste the Measurement ID from analytics.google.com (Admin -> Data streams), e.g. 'G-AB12CD34EF'.
    It runs only on the live site, never in tests or previews, and sends no names, phone numbers or booking IDs. */
-const GA_ID='';
+const GA_ID='G-STKM55C3P5';
 const LIVE_HOSTS=['atithi.thikaana.co','aidevstudioone-max.github.io'];
 const gaOn=!!GA_ID&&LIVE_HOSTS.includes(location.hostname);
 if(gaOn){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false});

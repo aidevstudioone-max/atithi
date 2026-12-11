@@ -71,7 +71,7 @@ The quick test covers 54 checks: booking, advance payment (simulated and UPI wit
 
 ## Visitor analytics
 
-The app is ready for Google Analytics 4. Create a free property at analytics.google.com, add a Web data stream for `https://atithi.thikaana.co`, and paste its Measurement ID into `const GA_ID=''` in `index.html`. It only runs on the live site. It records page views (booking, bill and receipt links are reduced to their page type, without IDs) and these events: `booking_request`, `order_placed`, `qr_tab_opened`, `property_registered`, `pdf_bill`, `pdf_receipt`, `tara_question`. It sends no names, phone numbers or booking IDs. Mention analytics in the privacy policy before launch.
+The app is ready for Google Analytics 4. Create a free property at analytics.google.com, add a Web data stream for `https://atithi.thikaana.co`, and its Measurement ID is set in `const GA_ID` in `index.html` (G-STKM55C3P5). It only runs on the live site. It records page views (booking, bill and receipt links are reduced to their page type, without IDs) and these events: `booking_request`, `order_placed`, `qr_tab_opened`, `property_registered`, `pdf_bill`, `pdf_receipt`, `tara_question`. It sends no names, phone numbers or booking IDs. Mention analytics in the privacy policy before launch.
 
 ## Going live (to do)
 
