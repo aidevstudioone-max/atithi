@@ -69,6 +69,10 @@ The full test (needs `pdftotext` from poppler for the PDF checks) has 264 checks
 
 The quick test covers 54 checks: booking, advance payment (simulated and UPI with UTR, owner verification), owner confirmation, scan and order, order status flow, room and café tabs, room clash, end-of-day WhatsApp, charges, payments, finalising, reviews, Tara (guest and owner), property registration with GPS, photo upload, house info, the menu editor, the QR card, and no sideways scrolling on 13 screens.
 
+## Visitor analytics
+
+The app is ready for Google Analytics 4. Create a free property at analytics.google.com, add a Web data stream for `https://atithi.thikaana.co`, and paste its Measurement ID into `const GA_ID=''` in `index.html`. It only runs on the live site. It records page views (booking, bill and receipt links are reduced to their page type, without IDs) and these events: `booking_request`, `order_placed`, `qr_tab_opened`, `property_registered`, `pdf_bill`, `pdf_receipt`, `tara_question`. It sends no names, phone numbers or booking IDs. Mention analytics in the privacy policy before launch.
+
 ## Going live (to do)
 
 1. **Hosting and database.** Host `index.html` on a domain and move storage (properties, bookings, orders, reviews) to a backend such as Firebase, Supabase or Google Sheets with Apps Script.

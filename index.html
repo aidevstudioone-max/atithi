@@ -613,8 +613,20 @@ function shell(r){
   $('#tabs').innerHTML=items.map(link).join('')+sel;$('#bnav').innerHTML=items.map(link).join('');
   const pk=$('#pPick');if(pk)pk.onchange=()=>{if(pk.value==='+'){location.hash='owner';return}S.pid=pk.value;LS.set('gh-pid',S.pid);render()};
 }
+/* ---------- VISITOR ANALYTICS (Google Analytics 4) ----------
+   Paste the Measurement ID from analytics.google.com (Admin -> Data streams), e.g. 'G-AB12CD34EF'.
+   It runs only on the live site, never in tests or previews, and sends no names, phone numbers or booking IDs. */
+const GA_ID='';
+const LIVE_HOSTS=['atithi.thikaana.co','aidevstudioone-max.github.io'];
+const gaOn=!!GA_ID&&LIVE_HOSTS.includes(location.hostname);
+if(gaOn){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);document.head.appendChild(sc)}
+function track(ev,params){if(!gaOn)return;try{gtag('event',ev,params||{})}catch(e){}}
+let lastPage='';
+function trackPage(r){if(!gaOn)return;const page=String(r||'home').replace(/^(guest|bill|pdf|rcpt)-.*$/,'$1');if(page===lastPage)return;lastPage=page;
+  track('page_view',{page_title:page,page_location:location.origin+location.pathname+'#'+page,page_path:'/'+page})}
 function render(){
-  const r=route();
+  const r=route();trackPage(r);
   if(isOwnerRoute(r)){const mp=myProps();if(!mp.find(p=>p.id===S.pid))S.pid=mp[0]?.id||''}
   shell(r);setTimeout(()=>{fixLogos();loadUpiQR()},0);
   const app=$('#app');
@@ -802,7 +814,7 @@ function renderPropPage(pid){
     const id=uid('B'),nn=nights(bk.in,bk.out);
     const req=rooms.filter(r=>num(bk.q[r.id])>0).map(r=>({rid:r.id,name:r.name,qty:num(bk.q[r.id]),rate:num(r.tariff),nights:nn}));const est=req.reduce((a,r)=>a+r.qty*r.rate*r.nights,0);
     const ok=await put('bookings',id,{id,pid,name:bk.name.trim(),phone:bk.phone.trim(),note:$('#bNote').value.trim().slice(0,300),checkIn:bk.in,checkOut:bk.out,guests:num(bk.guests,1),req,quote:est,adv:{mode:advMode(p),pct:advMode(p)==='pct'?advPct(p):null,amt:advAmt(p,est)},stay:[],rooms:[],status:'requested',source:'online',created:Date.now(),extras:[],pays:[],discount:0,log:[logE('guest','Booking requested online: '+req.map(r=>r.qty+' × '+r.name).join(', '))]});
-    if(ok){S.bk[pid]=null;addTrip(id);if(!S.me){S.me={name:bk.name.trim(),phone:bk.phone.trim(),at:Date.now()};LS.set('gh-me',S.me)}
+    if(ok){track('booking_request',{property:pid,currency:'INR',value:est});S.bk[pid]=null;addTrip(id);if(!S.me){S.me={name:bk.name.trim(),phone:bk.phone.trim(),at:Date.now()};LS.set('gh-me',S.me)}
       $('#dlgBody').innerHTML=`<div style="text-align:center"><div style="font-size:52px;animation:pop .5s var(--ease)">✓</div><h2 style="font-size:28px">Booking requested</h2><p>Booking ID <b>${esc(id)}</b>. ${esc(p.name)} will confirm and assign your rooms — it's saved under <b>My trips</b>.</p></div>${advAmt(p,est)>0?`<p style="text-align:center"><b>Next:</b> pay the advance of ${rs(advAmt(p,est))} from your booking page to hold the rooms.</p>`:''}<div class="row" style="margin-top:12px"><button class="btn" data-act="close">Close</button><span class="sp"></span><a class="btn pri" href="#guest-${esc(id)}" data-act="close">${advAmt(p,est)>0?'Pay advance & view booking':'Open my booking'}</a></div>`;$('#dlg').showModal()}
   };
 }
@@ -849,7 +861,7 @@ function renderScan(pid){
       if(clash){$('#dlgBody').innerHTML=`<h2 style="font-size:26px">Room ${esc(room)} already has a tab</h2><p>It's under <b>${esc(clash.name)}</b>. If you're in the same group, join it so everything stays on one bill.</p><div class="row" style="margin-top:14px"><button class="btn" data-act="close">Change room</button><span class="sp"></span><button class="btn pri" data-act="pick" data-id="${esc(clash.id)}">Join ${esc(clash.name)}</button></div>`;$('#dlg').showModal();return}}
     const id=uid('T'),grp=k==='cafe'?'':($('#tG')?.value||'').trim();
     const ok=await put('bookings',id,{id,pid,name:grp||name,guest:name,phone:ph,wa:$('#tW').checked&&!!ph,checkIn:todayISO(),checkOut:todayISO(),guests:1,req:[],stay:[],rooms:[room],status:'confirmed',source:k==='cafe'?'cafe':'qr',created:Date.now(),extras:[],pays:[],discount:0,log:[logE('guest',`${k==='cafe'?'Café tab':'Tab'} opened by scanning the QR · ${rl(room)} · ${name}`)]});
-    if(ok){if(ph){S.me={name,phone:ph,at:Date.now()};LS.set('gh-me',S.me)}setOk(id);addTrip(id);S.scanMode='';S.gTab='menu';S.cart={};S.room=room;toast('You\'re in — start ordering');location.hash='guest-'+id}
+    if(ok){track('qr_tab_opened',{property:pid,type:k==='cafe'?'cafe':'room'});if(ph){S.me={name,phone:ph,at:Date.now()};LS.set('gh-me',S.me)}setOk(id);addTrip(id);S.scanMode='';S.gTab='menu';S.cart={};S.room=room;toast('You\'re in — start ordering');location.hash='guest-'+id}
   };
 }
 function renderTrips(){
@@ -1048,6 +1060,7 @@ function savePdfFile(f){
   const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
 async function pdfAction(bid,mode){
+  track('pdf_bill',{method:mode});
   const b=S.bookings[bid];if(!b)return toast('Booking not found');
   toast('Making the PDF bill…');
   let f;try{f=await billPdf(bid)}catch(e){console.error(e);return toast(e.message||'Could not make the PDF')}
@@ -1119,6 +1132,7 @@ async function receiptPdf(bid,i){
   return new File([doc.output('blob')],`${slug(BRAND)}-receipt-${rcptNo(b,i)}.pdf`,{type:'application/pdf'});
 }
 async function rcptAction(bid,i,mode){
+  track('pdf_receipt',{method:mode});
   const b=S.bookings[bid];if(!b)return toast('Booking not found');
   let f;try{f=await receiptPdf(bid,num(i))}catch(e){console.error(e);return toast(e.message||'Could not make the receipt')}
   if(mode==='share'&&navigator.canShare&&navigator.canShare({files:[f]})){
@@ -1196,7 +1210,7 @@ async function placeOrder(bid,btn){
   if(!lines.length)return;if(lines.reduce((a,l)=>a+l.qty,0)>50)return toast('That is a lot — please check the quantities');
   btn.disabled=true;const room=$('#rRoom').value,note=$('#rNote').value.trim().slice(0,300),at=Date.now(),id=uid('W');
   const ok=await put('orders',id,{id,pid:p.id,bid,room,lines,note,status:'new',at,by:'guest',hist:[{s:'new',at,by:'guest'}]});btn.disabled=false;
-  if(ok){S.cart={};S.room=room;$('#dlg').close();S.gTab='mine';render();toast('Order placed — the kitchen has it')}
+  if(ok){track('order_placed',{property:p.id,currency:'INR',value:lines.reduce((a,l)=>a+l.qty*l.price,0),items:lines.reduce((a,l)=>a+l.qty,0)});S.cart={};S.room=room;$('#dlg').close();S.gTab='mine';render();toast('Order placed — the kitchen has it')}
 }
 
 /* ---------- OWNER: sign in + register ---------- */
@@ -1238,7 +1252,7 @@ function renderRegister(){
     const pin=digits($('#rK').value);if(pin.length<4)return toast('PIN needs 4–6 digits');
     let id=claim?claim.id:slug($('#rN').value);if(!claim&&PR(id))id=id+'-'+Math.random().toString(36).slice(2,5);
     const p={id,name:$('#rN').value.trim(),type:$('#rT').value,village:$('#rV').value.trim(),phone:$('#rPh').value.trim(),dest:$('#rD').value,scene:$('#rSc').value,lat:gps?gps.lat:(DST($('#rD').value)?.lat||20.59),lng:gps?gps.lng:(DST($('#rD').value)?.lng||78.96),gpsOk:!!gps,pol:{},status:'live',demo:false,menuMode:claim?.menuMode||'custom',items:[],rooms,about:$('#rA').value.trim(),pin,media:[],created:Date.now(),prices:{},off:{},sprices:{}};
-    if(await put('props',id,p)){S.claim=null;S.pid=id;unlock(id);LS.set('gh-pid',id);toast('Welcome to '+BRAND+' — now add photos');location.hash='prop'}
+    if(await put('props',id,p)){track('property_registered',{destination:p.dest||''});S.claim=null;S.pid=id;unlock(id);LS.set('gh-pid',id);toast('Welcome to '+BRAND+' — now add photos');location.hash='prop'}
   };
 }
 
@@ -1664,6 +1678,7 @@ function diyaFacts(c){
 }
 function kbDigest(c){return (c.role==='owner'?ORDER_O:ORDER_G).map(k=>{try{const a=KB[k]({...c});return a?`- ${k}: ${a}`:''}catch(e){return ''}}).filter(Boolean).join('\n')}
 async function askDiya(q){
+  track('tara_question',{role:S.role||'guest'});
   const c=diyaCtx();S.chat.push({who:'me',text:q});const msg={who:'diya',text:'',busy:true};S.chat.push(msg);drawChat();
   const local=kbAnswer(q,c);
   if(sampleFn){
