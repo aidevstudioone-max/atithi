@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Atithi — animated icon</title><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Pahaani — animated icon</title><style>
 .a-sun,.a-moon{transform-box:view-box;transform-origin:60px 98px}
 .a-sun{animation:a-sun 20s linear infinite}
 .a-moon{transform:rotate(-118deg);animation:a-moon 20s linear infinite}

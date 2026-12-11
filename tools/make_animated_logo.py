@@ -59,10 +59,10 @@ def mark(n,ring='#0b4a55'):
 <path class="a-glint" d="M74 80 h14 M80 92 h10 M40 92 h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
 </g>'''
 if __name__=='__main__':
-    icon=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Atithi — animated icon</title><style>{CSS}</style>{mark("i")}</svg>'
-    open('Atithi-icon-animated.svg','w').write(icon)
-    wp,ww=text_path('Atithi',bold,64,136,78,track=-1);tp,tw=text_path('STAY  ·  EAT  ·  SETTLE UP',med,13.5,139,104,track=1.6);W=int(136+max(ww,tw)+12)
-    full=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 124" width="{W*3}" height="372"><title>Atithi logo — animated</title><style>{CSS}</style><g transform="translate(2 2)">{mark("L")}</g><path d="{wp}" fill="#0f2a33"/><path d="{tp}" fill="#1b8db0"/></svg>'
-    open('Atithi-logo-animated.svg','w').write(full)
+    icon=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Pahaani — animated icon</title><style>{CSS}</style>{mark("i")}</svg>'
+    open('Pahaani-icon-animated.svg','w').write(icon)
+    wp,ww=text_path('Pahaani',bold,64,136,78,track=-1);tp,tw=text_path('STAY  ·  EAT  ·  SETTLE UP',med,13.5,139,104,track=1.6);W=int(136+max(ww,tw)+12)
+    full=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 124" width="{W*3}" height="372"><title>Pahaani logo — animated</title><style>{CSS}</style><g transform="translate(2 2)">{mark("L")}</g><path d="{wp}" fill="#0f2a33"/><path d="{tp}" fill="#1b8db0"/></svg>'
+    open('Pahaani-logo-animated.svg','w').write(full)
     open('anim_parts.py','w').write('CSS='+repr(CSS)+'\nMARK='+repr(mark('${n}'))+'\n')
     print('ok')

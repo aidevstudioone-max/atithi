@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b4a55">
-<title>Atithi — No surprise bills. Only surprise views.</title>
-<meta name="description" content="Book small homestays, camps and cafés in the Himalayas and Goa. Order food by QR and see one live, itemised bill shared with your host. No surprise bills.">
+<title>Pahaani — Pahaad ho ya paani, bill pe no hairaani.</title>
+<meta name="description" content="Pahaani: book small homestays, camps and cafés in the hills and by the sea. Order food by QR and see one live, itemised bill shared with your host. Pahaad ho ya paani, bill pe no hairaani.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Atithi">
-<meta property="og:title" content="Atithi — No surprise bills. Only surprise views.">
+<meta property="og:site_name" content="Pahaani">
+<meta property="og:title" content="Pahaani — Pahaad ho ya paani, bill pe no hairaani.">
 <meta property="og:description" content="Homestays, camps and cafés with QR ordering and one live bill you and your host both see.">
 <meta property="og:url" content="https://atithi.thikaana.co/">
 <meta property="og:image" content="https://atithi.thikaana.co/assets/og-image.jpg">
@@ -128,7 +128,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 #conn{font-size:12.5px;color:var(--mute);padding:0 0 6px}
 </style>
 <header class="top"><div class="wrap">
- <div class="tbar"><a class="brand" href="#home" aria-label="Atithi home"><svg><use href="#logo"/></svg><span><b>Atithi</b><small>Stay · Eat · Settle up</small></span></a>
+ <div class="tbar"><a class="brand" href="#home" aria-label="Pahaani home"><svg><use href="#logo"/></svg><span><b>Pahaani</b><small>Stay · Eat · Settle up</small></span></a>
   <nav class="seg" aria-label="View"><i id="segi"></i><a href="#explore" id="vG">Guest</a><a href="#owner" id="vO">Owner</a></nav></div>
  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
  <div id="conn"></div>
@@ -346,8 +346,8 @@ body.dyopen .dyfab{opacity:0;pointer-events:none}
 #dyF{display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:var(--card)}
 #dyF input{flex:1}
 </style>
-<button class="dyfab" id="dyFab" data-act="diya" aria-label="Ask Tara, the Atithi assistant"><span id="dyFabI"></span>Ask Tara</button>
-<section class="dypan" id="diya" hidden role="dialog" aria-label="Tara, the Atithi assistant">
+<button class="dyfab" id="dyFab" data-act="diya" aria-label="Ask Tara, the Pahaani assistant"><span id="dyFabI"></span>Ask Tara</button>
+<section class="dypan" id="diya" hidden role="dialog" aria-label="Tara, the Pahaani assistant">
  <div class="dyh"><span style="width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center" id="dyHI"></span><div><b>Tara</b><small id="dyCtx"></small></div><button data-act="dyclose" aria-label="Close">×</button></div>
  <div id="dyMsgs" aria-live="polite"></div>
  <div id="dySug" class="chips"></div>
@@ -356,7 +356,7 @@ body.dyopen .dyfab{opacity:0;pointer-events:none}
 
 <script>
 {
-const BRAND='Atithi';
+const BRAND='Pahaani';
 let LGN=0;
 function logoInner(){const n='lg'+(++LGN);return `<defs><clipPath id="c${n}"><circle cx="60" cy="60" r="52"/></clipPath>
 <linearGradient id="s${n}" x1="0" y1="0" x2="0" y2="1"><stop class="a-top" offset="0" stop-color="#bfe7ee"/><stop class="a-bot" offset="1" stop-color="#fff3e6"/></linearGradient>
@@ -617,7 +617,7 @@ function shell(r){
    Paste the Measurement ID from analytics.google.com (Admin -> Data streams), e.g. 'G-AB12CD34EF'.
    It runs only on the live site, never in tests or previews, and sends no names, phone numbers or booking IDs. */
 const GA_ID='G-STKM55C3P5';
-const LIVE_HOSTS=['atithi.thikaana.co','aidevstudioone-max.github.io'];
+const LIVE_HOSTS=['pahaani.thikaana.co','atithi.thikaana.co','aidevstudioone-max.github.io'];
 const gaOn=!!GA_ID&&LIVE_HOSTS.includes(location.hostname);
 if(gaOn){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false});
   const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);document.head.appendChild(sc)}
@@ -673,7 +673,7 @@ function renderHome(){
   const lines=[['8:10 pm','2 × Masala Tea · Rm 101',160],['8:45 pm','Wood crate (bonfire)',500],['9:20 pm','Veg Thali × 3 · Rm 102',1800],['10:05 pm','Hot water bucket',50]];
   const featured=['saltwind-palolem','cedar-hollow','mistwood-kodai'].map(PR).filter(Boolean);
   $('#app').innerHTML=`<section class="land">
-   <div><h1 class="rv">No surprise bills. <em>Only surprise views.</em></h1>
+   <div><h1 class="rv">Pahaad ho ya paani, <em>bill pe no hairaani.</em></h1>
     <p class="lead rv" style="--i:1">From Himalayan homestays to Goan beach huts — book direct, scan the QR when you arrive, and every chai, bonfire and plate lands on one live bill that you and your host both see.</p>
     <div class="choose rv" style="--i:2"><a class="pick g" href="#explore"><b>I'm a guest</b><span>Find a stay, scan at your property, watch your bill live</span></a><a class="pick" href="#owner"><b>I own a property</b><span>Bookings, food orders and one clear bill — no app to install</span></a></div></div>
    <div class="scene rv" style="--i:1"><svg class="bg" viewBox="0 0 500 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -687,10 +687,10 @@ function renderHome(){
      ${lines.map((l,i)=>`<div class="ln" style="animation-delay:${1.1+i*.7}s"><span>${esc(l[1])}<small>${l[0]}</small></span><b class="num">${rs(l[2])}</b></div>`).join('')}
      <div class="tt"><span>Tab so far</span><span class="num" id="rcT">₹0</span></div></div></div>
   </section>
-  <h2 class="sec rv" style="--i:3;margin-top:8px">How Atithi works</h2>
-  <div class="how"><div class="rv" style="--i:4"><b>Book, call — or just walk in</b><span>Book on Atithi, ring the property, or simply turn up. Booking is optional.</span></div><div class="rv" style="--i:5"><b>Scan the QR</b><span>Enter your name and room — or table at the café. No app, no password.</span></div><div class="rv" style="--i:6"><b>Order from your room</b><span>Food, bonfire wood, hot water. Each order shows its price and status, room by room.</span></div><div class="rv" style="--i:7"><b>One clear bill</b><span>The same itemised bill on both phones, plus a WhatsApp summary every evening.</span></div></div>
+  <h2 class="sec rv" style="--i:3;margin-top:8px">How Pahaani works</h2>
+  <div class="how"><div class="rv" style="--i:4"><b>Book, call — or just walk in</b><span>Book on Pahaani, ring the property, or simply turn up. Booking is optional.</span></div><div class="rv" style="--i:5"><b>Scan the QR</b><span>Enter your name and room — or table at the café. No app, no password.</span></div><div class="rv" style="--i:6"><b>Order from your room</b><span>Food, bonfire wood, hot water. Each order shows its price and status, room by room.</span></div><div class="rv" style="--i:7"><b>One clear bill</b><span>The same itemised bill on both phones, plus a WhatsApp summary every evening.</span></div></div>
   ${featured.length?`<div class="row" style="margin-top:30px"><h2 class="sec" style="margin:0">From the hills to the coast</h2><span class="sp"></span><a class="btn sm" href="#explore">See all stays</a></div><div class="grid3" style="margin-top:12px">${featured.map((p,i)=>stayCard(p,i+8)).join('')}</div>`:''}
-  <section class="band rv" style="--i:9"><div><h2>Own a homestay, camp, cottage or beach shack?</h2><p>Most small stays and cafés run on WhatsApp and a notebook. Atithi gives you bookings, a live kitchen order list and a bill your guests trust — on the phone you already have.</p><div class="row"><a class="btn ac" href="#register">List your property free</a><a class="btn" href="#contact">Talk to us</a></div></div>
+  <section class="band rv" style="--i:9"><div><h2>Own a homestay, camp, cottage or beach shack?</h2><p>Most small stays and cafés run on WhatsApp and a notebook. Pahaani gives you bookings, a live kitchen order list and a bill your guests trust — on the phone you already have.</p><div class="row"><a class="btn ac" href="#register">List your property free</a><a class="btn" href="#contact">Talk to us</a></div></div>
    <ul><li>Your own page with photos, videos, GPS pin and ratings</li><li>Phone bookings added in a minute</li><li>A QR code guests scan to order — rooms or café, booking optional</li><li>End-of-day WhatsApp summaries for every guest</li><li>Every charge logged — fewer arguments at checkout</li></ul></section>${contactStrip(false)}`;
   const el=$('#rcT');let shown=0;lines.forEach((l,i)=>setTimeout(()=>{if(!document.body.contains(el))return;const from=shown;shown+=l[2];countUp(el,from,shown)},1100+i*700+250));
 }
@@ -823,7 +823,7 @@ function bindGallery(){const g=$('#gal');if(!g)return;g.onkeydown=e=>{if(e.key==
 
 /* ---------- GUEST: scan hub, scan flow, trips, profile ---------- */
 function renderScanHub(){
-  $('#app').innerHTML=`<div class="hero rv"><div><h2>Scan at your property</h2><p class="muted" style="margin:6px 0 0;max-width:56ch">Every Atithi property has a QR code at reception or in the rooms. Point your phone's camera at it — it opens your property straight away.</p></div></div>
+  $('#app').innerHTML=`<div class="hero rv"><div><h2>Scan at your property</h2><p class="muted" style="margin:6px 0 0;max-width:56ch">Every Pahaani property has a QR code at reception or in the rooms. Point your phone's camera at it — it opens your property straight away.</p></div></div>
   <div class="card rv" style="--i:1;display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg width="90" height="90" viewBox="0 0 24 24" style="color:var(--brk);flex:none"><use href="#i-scan"/></svg><div class="sp"><b style="font-size:18px">No app needed.</b><div class="muted">Your camera app reads the code. Can't scan? Pick your property below.</div></div></div>
   <h3 class="cat rv" style="--i:2">Choose your property</h3>
   ${liveProps().map((p,i)=>`<a class="gcard rv" style="--i:${i+3};text-decoration:none" href="#scan-${esc(p.id)}"><span class="av">${esc(p.name.charAt(0))}</span><span class="sp"><b style="font-size:17px">${esc(p.name)}</b><br><span class="muted" style="font-size:14px">${esc(p.type)} · ${esc(p.village.split(',')[0])}</span></span><span aria-hidden="true" style="font-size:22px">›</span></a>`).join('')}`;
@@ -1483,7 +1483,7 @@ function renderProp(){
 /* ---------- OWNER: QR ---------- */
 function renderQR(){
   const p=PR(S.pid);const url=BASE()+'#scan-'+p.id;const n=activeFor(p.id).length;
-  $('#app').innerHTML=`<div class="grid2" style="align-items:start"><div class="qrcard rv"><div class="row" style="justify-content:center;gap:8px;margin-top:4px"><svg width="34" height="34"><use href="#logo"/></svg><b style="font-family:'Baloo 2';font-size:26px;color:#0f2629">Atithi</b></div><div style="font-weight:800;color:#c8452b;margin-top:6px">Scan to order — rooms & café</div><h2>${esc(p.name)}</h2><p>Food · bonfire wood · hot water</p><div id="qr" aria-label="QR code for ${esc(p.name)}"><div class="ph" style="width:230px;height:230px;border-radius:12px"></div></div><p style="font-weight:700">Open your phone camera and point it here</p><p style="font-size:13px">No app needed</p></div>
+  $('#app').innerHTML=`<div class="grid2" style="align-items:start"><div class="qrcard rv"><div class="row" style="justify-content:center;gap:8px;margin-top:4px"><svg width="34" height="34"><use href="#logo"/></svg><b style="font-family:'Baloo 2';font-size:26px;color:#0f2629">Pahaani</b></div><div style="font-weight:800;color:#c8452b;margin-top:6px">Scan to order — rooms & café</div><h2>${esc(p.name)}</h2><p>Food · bonfire wood · hot water</p><div id="qr" aria-label="QR code for ${esc(p.name)}"><div class="ph" style="width:230px;height:230px;border-radius:12px"></div></div><p style="font-weight:700">Open your phone camera and point it here</p><p style="font-size:13px">No app needed</p></div>
   <div class="card rv" style="--i:1"><h2 class="sec">Your QR code</h2><ol style="padding-left:20px;margin:0;display:grid;gap:8px"><li>Print this card for reception, each room and the dining tables.</li><li>Guests scan it. If they booked, they tap their name — right now ${n} tab${n===1?' is':'s are'} open.</li><li>No booking? They enter their name, room number and WhatsApp number and start ordering. Café visitors just add a table number.</li><li>Orders land in your Orders tab instantly; both sides see the same bill.</li></ol>
   <p class="note">To print: screenshot the card, or long-press the QR code and save the image.</p>
   <div class="row" style="margin-top:12px"><button class="btn sm" data-act="copytxt" data-t="${esc(url)}">Copy scan link</button><a class="btn sm pri" href="#scan-${esc(p.id)}">Preview as a guest</a></div></div></div>`;
@@ -1498,7 +1498,7 @@ function loadQR(url,sel='#qr'){
   qrLib.then(go,()=>{const el=$(sel);if(el){el.innerHTML='';const c=document.createElement('code');c.textContent=url;el.append('QR code needs internet to draw. Scan link: ',c)}});
 }
 
-/* ---------- DIYA: the Atithi assistant (built-in answers + Claude when available) ---------- */
+/* ---------- DIYA: the Pahaani assistant (built-in answers + Claude when available) ---------- */
 let sampleFn=null;
 function diyaIco(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="#0d5c63"/><path class="dflame" d="M16 5.5 L18.9 12.6 L26.5 13.2 L20.7 18.1 L22.5 25.5 L16 21.5 L9.5 25.5 L11.3 18.1 L5.5 13.2 L13.1 12.6Z" fill="#ffc94a" stroke="#fff3c4" stroke-width=".8" stroke-linejoin="round"/><path class="dspark" d="M25.5 4.5 l.9 2.2 2.2.9 -2.2.9 -.9 2.2 -.9 -2.2 -2.2 -.9 2.2 -.9Z" fill="#fff"/></svg>`}
 const CONCEPTS=[
@@ -1528,7 +1528,7 @@ const CONCEPTS=[
 ['safety',/emergenc|safe|doctor|hospital|police|help me|accident|sos/],
 ['fee',/commission|fee|cost|is it free|charges? (to|for) (list|owner)|cost to list|pricing|subscription|how much.*(list|join)|free\b/],
 ['payout',/payout|settlement|when.*(get|receive).*(money|paid)|bank/],
-['list',/list (my|a|your) (property|homestay|hotel|camp)|register|sign up|join atithi|add (my )?property|onboard/],
+['list',/list (my|a|your) (property|homestay|hotel|camp)|register|sign up|join (?:pahaani|atithi)|add (my )?property|onboard/],
 ['photos',/photo|video|picture|image|upload|gallery/],
 ['owner_orders',/accept|prepar|deliver|kitchen order|new order|order queue/],
 ['menu_edit',/add (a )?dish|change price|edit menu|price change|out of stock|switch off/],
@@ -1538,7 +1538,7 @@ const CONCEPTS=[
 ['legal',/licen[cs]e|registration|legal|\bgst\b|\btax(es)?\b|police verif|permission|government/],
 ['more_bookings',/more bookings|get guests|marketing|promot|visibility|grow/],
 ['stats',/today|sales|revenue|earn|how many (orders|bookings)|business/],
-['what',/what is atithi|about atithi|who are you|what can you do|how does (this|atithi) work|hello|^hi\b|namaste/]
+['what',/what is (?:pahaani|atithi)|about (?:pahaani|atithi)|who are you|what can you do|how does (this|pahaani|atithi) work|hello|^hi\b|namaste/]
 ];
 /* ---- Tara: understanding Hinglish, typos, dishes, rooms; more topics ---- */
 const NORM=[[/\bwi\s?-?fi\b|\bwify\b|\bwifi\b|\bwiifi\b/g,' wifi '],[/\bchek\s?-?in\b|\bcheckin\b/g,' check in '],[/\bchek\s?-?out\b|\bcheckout\b/g,' check out '],[/cancelation|cancle|cancell?ing/g,'cancel'],[/payemnt|paymnt|paymt/g,'payment'],[/adress|addres\b/g,'address'],[/resturant|restraunt/g,'restaurant'],
@@ -1553,7 +1553,7 @@ function dishAnswer(q,c){
   return `At ${p.name}: ${hits.map(it=>`${it.name} — ${priceOf(p,it)?rs(priceOf(p,it)):(it.ask?'price confirmed by staff':'no charge')}${isOff(p,it)?' (not available right now)':''}${it.kind==='food'?(it.nv?' · non-veg':' · veg'):''}`).join('; ')}. ${c.b?'Order it from the Menu or Services tab.':'Once you\'re at the property, scan the QR to order.'}`;
 }
 const EXTRA_CONCEPTS=[
-['contact_us',/(contact|reach|email|mail|talk to|speak to|call|message)\b.{0,16}(atithi|your team|the team|support|you guys|company|founder)|support@|customer (care|support)|helpline|help ?desk|enquir(y|e) about atithi|query about atithi/],
+['contact_us',/(contact|reach|email|mail|talk to|speak to|call|message)\b.{0,16}(pahaani|atithi|your team|the team|support|you guys|company|founder)|support@|customer (care|support)|helpline|help ?desk|enquir(y|e) about (?:pahaani|atithi)|query about (?:pahaani|atithi)/],
 ['partpay',/\d+ now|rest later|pay (half|part|some)|part.?payment|partial|baaki baad me|aadha/],
 ['owner_receipt',/receipt|pdf|invoice|proof of payment|payment slip/],
 ['owner_advance',/(change|edit|lower|reduce|custom|fixed|set)\b.{0,20}advance|advance amount|part.?payment|partial payment|pay (some|part)|\d+ now|rest later|ask (for )?(a )?payment|payment request/],
@@ -1653,7 +1653,7 @@ const po=(p,k,d)=>(p?.pol||{})[k]||d;
 const dot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t};
 const needP=(c,f)=>c.p?f(c.p):'Open a stay\'s page (or scan its QR) and ask me again — every property sets this itself, and I\'ll give you their exact answer.';
 const KB={
- what:c=>c.role==='owner'?`I'm Tara, ${BRAND}'s helper for hosts. Ask me how to add a phone booking, print your QR, handle orders, settle a bill, add photos, or what ${BRAND} costs.`:`I'm Tara, your ${BRAND} helper. ${BRAND} lets you book small stays directly, then order food and services by scanning the property's QR, with one live bill you and your host both see. Ask me about check-in, food, Wi-Fi, getting there, or your bill.`,
+ what:c=>c.role==='owner'?`I'm Tara, ${BRAND}'s helper for hosts. Ask me how to add a phone booking, print your QR, handle orders, settle a bill, add photos, or what ${BRAND} costs.`:`I'm Tara, your ${BRAND} helper. ${BRAND} lets you book small stays directly, then order food and services by scanning the property's QR, with one live bill you and your host both see. Pahaad ho ya paani, bill pe no hairaani! Ask me about check-in, food, Wi-Fi, getting there, or your bill.`,
  checkin:c=>needP(c,p=>`At ${p.name}, check-in is from ${po(p,'checkin','12:00 pm')} and check-out is by ${po(p,'checkout','10:00 am')}. For an early arrival or late check-out, ask the host${p.phone?` (${p.phone})`:''} — it depends on the rooms that day.`),
  cancel:c=>needP(c,p=>`Cancellation at ${p.name}: ${dot(po(p,'cancel','not added yet — ask the host before you book'))} ${BRAND} itself charges no booking or cancellation fee.`),
  pay:c=>c.role==='owner'?KB.payout(c):`${c.p?(hasAdv(c.p)?`${c.p.name} asks for a ${advLabel(c.p)} to confirm a booking, paid by UPI straight to the host; the rest is paid at the property.`:`${c.p.name} takes no advance — you pay at the property.`):'Each property sets its own advance (for example 10%, 20% or 30%), shown before you book; the rest is paid at the property.'} You pay the host directly — ${BRAND} never holds your money and charges no booking fee. After a UPI payment you enter the reference number, the host marks it received, and it shows on your bill.`,
@@ -1715,10 +1715,10 @@ function kbAnswer(q,c){const cs=concepts(q);const order=c.role==='owner'?ORDER_O
   const out=[];for(const k of picks){const a=KB[k]?.(c);if(!a)continue;if(!out.length){out.push(a);if(!COMBINE.has(k))break}else if(COMBINE.has(k)&&!out.includes(a)){out.push(a);break}}
   return out.join('\n\n')||null}
 function suggestions(c){
-  if(c.role==='owner')return ['How many orders today?','How do guests pay the advance?','How do I add a phone booking?','What does Atithi cost?','How do I settle a bill?'];
+  if(c.role==='owner')return ['How many orders today?','How do guests pay the advance?','How do I add a phone booking?','What does Pahaani cost?','How do I settle a bill?'];
   if(c.b)return ['What is my bill so far?','How do I order food?','I see a charge I didn\'t order','Send my summary on WhatsApp'];
   if(c.p)return [`How much advance do I pay?`,`What time is check-in?`,'What is the cancellation policy?','How do I get there?','Is there Wi-Fi?','What food do they serve?'];
-  return ['How does Atithi work?','Do I need to install an app?','How do I pay?','I booked by phone — how do I order?'];
+  return ['How does Pahaani work?','Do I need to install an app?','How do I pay?','I booked by phone — how do I order?'];
 }
 function diyaFacts(c){
   const f={app:BRAND,role:c.role,today:todayISO()};

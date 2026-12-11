@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/logo/Atithi-logo.svg" alt="Atithi" width="420"></p>
+<p align="center"><img src="assets/logo/Pahaani-logo.svg" alt="Pahaani" width="420"></p>
 
 <h3 align="center">No surprise bills. Only surprise views.</h3>
 
-**Atithi** is a mobile-first web app for small stays (homestays, camps, cottages, beach huts and cafés) in the hills and by the sea. Guests book directly, then order food and services by scanning the property's QR code. Every order lands on **one live, itemised bill** that the guest and the owner both see. There is no app to install, because everything runs in the phone's browser.
+**Pahaani** (*Pahaad ho ya paani, bill pe no hairaani.*) is a mobile-first web app for small stays (homestays, camps, cottages, beach huts and cafés) in the hills and by the sea. Guests book directly, then order food and services by scanning the property's QR code. Every order lands on **one live, itemised bill** that the guest and the owner both see. There is no app to install, because everything runs in the phone's browser.
 
 > **Status: demo.** All ten listings are **fictional sample properties**. Data is saved in the browser (or in the Claude artifact store when opened inside Claude). See *Going live* below.
 

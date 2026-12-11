@@ -1,4 +1,4 @@
-"""Atithi full A-to-Z test.
+"""Pahaani full A-to-Z test.
 
 Runs every screen and every guest and owner flow in a real browser, checks the money adds up,
 opens the PDF bill and receipts, and looks for layout, accessibility and JavaScript problems.
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     # ---------------- 1. every screen as a visitor ----------------
     def s1():
         t = txt()
-        ok('Home: tagline', 'No surprise bills' in t and 'Only surprise views' in t)
+        ok('Home: tagline', 'Pahaad ho ya paani' in t and 'bill pe no hairaani' in t)
         ok('Home: demo notice shown', 'Demo mode' in fr().inner_text('body'))
         ok('Home: no real property names', not any(n in fr().content() for n in ['Wildwood Waichin', 'Alexander', 'Monk Hut', 'Negi', 'Vedas']))
         for h in ['home', 'explore', 'scan', 'trips', 'me', 'owner', 'register', 'nonsense-route']:
@@ -178,7 +178,7 @@ with sync_playwright() as p:
         ok('Receipt message: amount + receipt link', '₹1,760' in wa and '#rcpt-' + BK['mehra'] + '-0' in wa)
         path, name = dl(lambda: f.locator('#dlg [data-act=rcptsave]').click())
         rt = pdftext(path); BK['rcpt1'] = rt
-        ok('Receipt PDF: file name', name == f"atithi-receipt-{BK['mehra']}-R1.pdf", name)
+        ok('Receipt PDF: file name', name == f"pahaani-receipt-{BK['mehra']}-R1.pdf", name)
         ok('Receipt PDF: amount + words', 'Rs. 1,760' in rt and 'One Thousand Seven Hundred Sixty' in rt, rt[:300])
         ok('Receipt PDF: details', 'PAYMENT RECEIPT' in rt and 'Mehra family' in rt and 'Advance to confirm the booking' in rt and 'Sample listing' in rt)
         ok('Receipt PDF: stay left to pay ₹7,040', 'Rs. 7,040' in rt)
@@ -300,7 +300,7 @@ with sync_playwright() as p:
         ok('Record cash payment: receipt dialog', 'Payment recorded' in dlg()); close_dlg()
         t = txt(); ok('Bill: paid ₹3,260, balance ₹7,240', '₹3,260' in t and '₹7,240' in t, re.findall(r'₹[\d,]+', t)[-8:])
         path, name = dl(lambda: f.locator('[data-act=pdfsave]').click()); bt = pdftext(path)
-        ok('Bill PDF: name', name == f"atithi-bill-{BK['mehra']}.pdf", name)
+        ok('Bill PDF: name', name == f"pahaani-bill-{BK['mehra']}.pdf", name)
         ok('Bill PDF: items with qty + rate + amount', all(w in bt for w in ['Masala Tea', 'Grilled Trout', 'Wood crate', 'Rs. 40', 'Rs. 520', 'Rs. 500']), bt[:600])
         ok('Bill PDF: room charges 2 rooms × 2 nights', 'Valley-view double' in bt and 'Rs. 2,200' in bt and 'Rs. 8,800' in bt)
         ok('Bill PDF: charges, discount, totals', 'Taxi to Solang' in bt and 'Rs. 10,500' in bt and 'Rs. 3,260' in bt and 'Rs. 7,240' in bt, bt[-900:])

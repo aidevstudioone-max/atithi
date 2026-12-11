@@ -31,7 +31,7 @@ def mark(uid,ring='#0b4a55'):
 </g>'''
 
 def lockup(ink,tag,name,ring,uid):
-    wp,ww=text_path('Atithi',bold,64,136,78,track=-1)
+    wp,ww=text_path('Pahaani',bold,64,136,78,track=-1)
     tp,tw=text_path('STAY  ·  EAT  ·  SETTLE UP',med,13.5,139,104,track=1.6)
     W=int(136+max(ww,tw)+12)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 124" width="{W*3}" height="372"><title>{name}</title>
@@ -39,12 +39,12 @@ def lockup(ink,tag,name,ring,uid):
 <path d="{wp}" fill="{ink}"/><path d="{tp}" fill="{tag}"/></svg>'''
 
 def icon():
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Atithi icon</title>{mark('i')}</svg>'''
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>Pahaani icon</title>{mark('i')}</svg>'''
 def appicon():
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="1024" height="1024"><title>Atithi app icon</title><rect width="120" height="120" rx="27" fill="#0b4a55"/><g transform="translate(9 9) scale(.85)">{mark('a','#0b4a55')}</g></svg>'''
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="1024" height="1024"><title>Pahaani app icon</title><rect width="120" height="120" rx="27" fill="#0b4a55"/><g transform="translate(9 9) scale(.85)">{mark('a','#0b4a55')}</g></svg>'''
 
-open('Atithi-logo.svg','w').write(lockup('#0f2a33','#1b8db0','Atithi logo','#0b4a55','L'))
-open('Atithi-logo-white.svg','w').write(lockup('#ffffff','#9fe3ec','Atithi logo (for dark backgrounds)','#ffffff26','W'))
-open('Atithi-icon.svg','w').write(icon())
-open('Atithi-app-icon.svg','w').write(appicon())
+open('Pahaani-logo.svg','w').write(lockup('#0f2a33','#1b8db0','Pahaani logo','#0b4a55','L'))
+open('Pahaani-logo-white.svg','w').write(lockup('#ffffff','#9fe3ec','Pahaani logo (for dark backgrounds)','#ffffff26','W'))
+open('Pahaani-icon.svg','w').write(icon())
+open('Pahaani-app-icon.svg','w').write(appicon())
 print('done')

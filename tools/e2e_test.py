@@ -1,4 +1,4 @@
-"""End-to-end test for Atithi (54 checks). Runs the app in a sandboxed iframe like the Claude viewer.
+"""End-to-end test for Pahaani (54 checks). Runs the app in a sandboxed iframe like the Claude viewer.
 Usage: pip install playwright pillow && playwright install chromium && python tools/e2e_test.py 390
 """
 import sys,os,traceback
@@ -34,7 +34,7 @@ with sync_playwright() as p:
         except Exception as e: ok(name,False,str(e).split('\n')[0][:160])
     # 1 landing
     def s1():
-        t=txt();ok('Landing: tagline shown','No surprise bills' in t and 'Only surprise views' in t);ok('Landing: no horizontal scroll',not overflow())
+        t=txt();ok('Landing: tagline shown','Pahaad ho ya paani' in t and 'bill pe no hairaani' in t);ok('Landing: no horizontal scroll',not overflow())
         ok('Landing: featured beach + mountain + hills',all(n in t for n in ['Saltwind Beach Huts','Cedar Hollow Homestay','Mistwood Bungalow']))
         ok('No real property names anywhere',not any(n in fr().content() for n in ['Wildwood Waichin',"Alexander",'Monk Hut','Negi','Vedas']))
     step('landing',s1)
