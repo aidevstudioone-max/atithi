@@ -917,7 +917,8 @@ function renderContact(){
     btn.disabled=false;btn.textContent='Send message';
     if(ok){SS.set('gh-enq-at',Date.now());track('enquiry_sent',{type:d.type});S.enqDone=d;render();return}
     console.warn('Enquiry not sent:',why);
-    $('#dlgBody').innerHTML=`<h2 style="font-size:24px">We couldn't send it from here</h2><p>${navigator.onLine===false?'You seem to be offline.':'Something blocked the message.'} Send it by email instead — your message is already filled in.</p><div class="row" style="margin-top:12px"><a class="btn pri" href="${esc(enqMail(d))}">Send by email</a><button class="btn" data-act="copytxt" data-t="${esc(SUPPORT_EMAIL)}">Copy email address</button><span class="sp"></span><button class="btn ghost" data-act="close">Close</button></div>`;
+    const needsAct=/activat/i.test(why);
+    $('#dlgBody').innerHTML=`<h2 style="font-size:24px">We couldn't send it from here</h2><p>${navigator.onLine===false?'You seem to be offline.':needsAct?'Our contact form is being switched on. Please send your message by email for now.':'Something blocked the message.'} Send it by email instead — your message is already filled in.</p><div class="row" style="margin-top:12px"><a class="btn pri" href="${esc(enqMail(d))}">Send by email</a><button class="btn" data-act="copytxt" data-t="${esc(SUPPORT_EMAIL)}">Copy email address</button><span class="sp"></span><button class="btn ghost" data-act="close">Close</button></div>`;
     $('#dlg').showModal()};
 }
 function renderMe(){
